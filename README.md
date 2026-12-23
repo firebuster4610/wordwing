@@ -37,3 +37,12 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory site
 ```
 
 Open http://localhost:8080/ and /app/. Edit site/ and tools/worker.js. Regenerate site/sw.js with the build command. The worker revision covers asset bytes and worker code. GitHub Actions rebuilds this file before deploying. Only site/ is published. See [publishing](PUBLISH.md) and [notices](NOTICE.md).
+
+## Personal pictures, local sound matching and favorite moments
+
+1. In Settings → Photos, choose a picture you can use and assign it to a Favorite. The illustration returns if you remove the photo. The original spoken request stays the same.
+2. In Settings → Board → Teach Talk a sound, pick a word and capture up to three short examples with the speaker's agreement. Pause music and speech first. In Talk, choose Match my sounds and tap the intended picture, if present. This experimental comparison uses time-aligned frequency patterns. It can suggest the wrong words. It does not evaluate speech, identify speakers or infer intent. Fewer than three choices may appear. Regular Listen continues to use separate browser speech recognition.
+3. Under Watch, open a lesson or an ordinary playable file. Set start, then Set end, then Save part. Saved parts loop on selection. Choose another part from the strip or Watch → Favorite moments. File handles last only for this page session. After reopening, select the original unmodified file again. Subscription app downloads cannot be imported.
+4. Favorite moments → Streaming moment stores a title, label, time and optional link. A card with no link voices a request. Regular YouTube links use a start time. YouTube Kids links must point to YouTube Kids. For other services, use their own moment links where available or seek manually. Only the service controls streaming playback, profiles and availability. Review every destination before giving the device to a child.
+
+Sound matching needs microphone permission. Local matching processes sound in memory and saves numerical examples in localStorage, never recordings. The examples, bookmarks (including link, file name and timing information) and photo cards are private personal data accessible within this browser origin. Never submit real examples, links with private access information or family photos to the repository. Clear patterns from Teach Talk a sound and remove bookmarks through Edit. A device or browser change starts fresh. No example or bookmark is synced to other users.

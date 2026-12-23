@@ -23,9 +23,12 @@
 <script defer src="./app.js?v=6"></script>
 <script defer src="./requests.js"></script>
 <script defer src="./favorites.js"></script>
-<script defer src="./family.js?v=6"></script>
-<script defer src="./listen.js"></script>
+<script defer src="./family.js?v=7"></script>
+<script defer src="./listen.js?v=7"></script>
 <script defer src="../install.js"></script>
+<link rel="stylesheet" href="./personal.css">
+<script defer src="./personal.js"></script>
+<script defer src="./moments.js"></script>
 </head>
 <body>
 <div class="land" aria-hidden="true"></div>
@@ -102,13 +105,20 @@
    <button id="toggleMovie" class="primary">Play</button><button id="replay" class="subtle">Again</button>
    <button id="tryIt" class="subtle">Try the word</button>
   </div>
+  <div id="markBar">
+   <button id="backFive">↶ 5s</button><button id="setIn">Set start</button><button id="setOut">Set end</button>
+   <button id="loopPart" aria-pressed="false">Loop off</button><button id="keepPart">★ Save part</button>
+  </div>
+  <small id="markNote" role="status"></small>
   <p id="watchHint"></p>
   <button id="removeMovie" data-icon="x">Close video</button>
  </div>
+ <div id="partStrip" aria-label="Favorite moments"></div>
 </aside>
 </div>
 <dialog id="watchMenu" aria-labelledby="watchTitle">
  <div class="dialogbar"><h2 id="watchTitle">Watch together</h2><button class="dismiss" aria-label="Close watch menu" data-icon="x"></button></div>
+ <button id="openShelf" class="watchChoice"><span>★ Favorite moments<small>Play saved parts, songs and streaming links</small></span></button>
  <p>Movie words speak requests and comments. Use the remote or the streaming app to control the show.</p>
  <button class="watchChoice" id="theater" data-icon="tv"><span>Movie words <small>TV, another device or two iPad windows</small></span></button>
  <button class="watchChoice" id="pip" data-icon="pip"><span>Room for Picture in Picture <small>Leave space for a floating video window</small></span></button>
@@ -121,6 +131,34 @@
  <p>For a floating show, choose Room for Picture in Picture. Start playback in the other app, use its Picture in Picture button if available, then come back here. Drag the mini player over the reserved space. Support varies by plan, app and title.</p>
  <p>If speaking interrupts a show, use a separate TV or switch off automatic speech in Settings. You can always tap Speak.</p>
  </details>
+</dialog>
+<dialog id="shelf" aria-labelledby="shelfTitle">
+ <div class="dialogbar"><h2 id="shelfTitle">Favorite moments</h2><button id="shelfClose" aria-label="Close moments" data-icon="x"></button></div>
+ <div id="parts"></div>
+ <p id="partStatus" role="status"></p>
+ <button id="addStream" class="subtle">+ Streaming moment</button>
+ <button id="addLocal" class="subtle">+ Device video</button>
+ <p class="caption">For device videos, use Set start and Set end while watching. Save as many parts as you like. Select the original file again after closing this page.</p>
+ <p class="caption">Streaming links open another app or site. Check each link and the active child profile first. Times are reminders unless the service supports a timed link. Wordwing cannot loop an external stream.</p>
+ <input hidden type="file" id="reconnect" accept="video/*">
+</dialog>
+<dialog id="partEditor" aria-labelledby="partTitle">
+ <div class="dialogbar"><h2 id="partTitle">Save a moment</h2><button id="editClose" aria-label="Cancel" data-icon="x"></button></div>
+ <form id="partForm">
+  <label>Video title<input id="filmTitle" maxlength="55" required placeholder="Movie or show"></label>
+  <label>Favorite part<input id="partName" maxlength="35" required placeholder="The funny song"></label>
+  <label>Picture<select id="partIcon"><option>🎵 Song</option><option>😂 Funny</option><option>💃 Dance</option><option>🚀 Action</option><option>💛 Favorite</option><option>🐻 Animals</option><option>🎬 Scene</option></select></label>
+  <label>Or use My photos<select id="partPhoto"></select></label>
+  <div id="linkFields">
+   <label>Service<select id="service"><option>Netflix</option><option>Disney+</option><option>Prime Video</option><option>YouTube Kids</option><option>YouTube</option></select></label>
+   <label>Official share link (optional)<input type="url" id="movieLink" autocomplete="off" placeholder="https://…" maxlength="2048"></label>
+   <small>Netflix supports shared Clips where available. YouTube links can start at the time below. YouTube Kids stays separate. Leave the link blank for a picture and spoken request only.</small>
+  </div>
+  <div class="talkLine"><label>Start<input id="fromTime" placeholder="0:00" required></label><label>End (optional)<input id="toTime" placeholder="1:20"></label></div>
+  <small>Use minutes:seconds or hours:minutes:seconds. Times and links stay in this browser.</small>
+  <p id="partError" role="alert"></p><button class="primary" type="submit">Save moment</button>
+  <button type="button" id="deletePart" class="danger">Remove moment</button>
+ </form>
 </dialog>
 <dialog aria-labelledby="dialogTitle" id="options">
  <div class="dialogbar"><h2 id="dialogTitle">Settings</h2><button id="close" data-icon="x" aria-label="Close settings"></button></div>
@@ -142,6 +180,15 @@
  <label class="row" for="voice">Voice<select id="voice"><option value="">Automatic</option></select></label>
  <button class="primary" id="test" data-icon="sound">Test voice</button>
  <p id="audioNote" role="status"></p>
+ <details id="teachPanel"><summary>Teach Talk a sound</summary>
+ <p>Optional local matching. Pick a word together, tap Capture and let him say it if he wants. Try two or three examples in a quiet room. Pause videos first.</p>
+ <label>Picture <select id="soundTarget"></select></label>
+ <div id="sampleCard"></div>
+ <p class="caption">With permission, Wordwing keeps a short numerical sound pattern in this browser. Local matching sends no audio and saves no recording. Treat patterns as private. Anyone using this profile can access them. Recognition can be wrong.</p>
+ <button id="captureSound" class="primary">Capture example</button>
+ <p id="sampleStatus" role="status"></p>
+ <button id="forgetOne" class="subtle">Clear this word</button> <button id="forgetAll" class="danger">Clear all examples</button>
+ </details>
  <h3>Sound practice</h3>
  <label class="row" for="level">Letter group<select id="level"></select></label>
  <label class="row" for="grow">Introduce new letters<input id="grow" type="checkbox" role="switch"></label>
@@ -161,6 +208,8 @@
    <div class="photoPicker"><img hidden id="thumb" alt="Selected photo"><button type="button" id="fileBtn" class="subtle" data-icon="photo">Choose photo</button></div>
    <input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden>
    <label>Card label<input type="text" id="cardLabel" maxlength="22" placeholder="Ball" autocomplete="off" required></label>
+   <label>Use as a Favorite<select id="favoriteSlot"><option value="">My photos only</option></select></label>
+   <small>Replaces the drawing here and in Talk. Use a familiar picture you have permission to use.</small>
    <label>What to say <small>(optional)</small><input type="text" id="cardPhrase" maxlength="85" placeholder="I want my ball" autocomplete="off"></label>
    <p class="caption">Labels with 2–8 English letters also appear under Practice in My words.</p>
    <button class="primary" id="saveCard">Save photo card</button>
@@ -187,6 +236,9 @@
  <div class="dialogbar"><h2 id="talkTitle">Talk</h2><button id="talkClose" aria-label="Close Talk" data-icon="x"></button></div>
  <div id="talkHint" role="status">Say a word or choose a picture.</div>
  <button id="listenNow" class="primary">Listen</button>
+ <button id="localMatch" hidden>Match my sounds</button>
+ <button id="myClips" hidden>★ Favorite moments</button>
+ <div id="suggestions"></div>
  <div id="heard"></div>
  <div id="repeatView" hidden>
   <div id="wordPic"></div><div id="lettersOut"></div>

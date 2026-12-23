@@ -21,6 +21,7 @@
   clearTimeout(timer);active=null;listen.classList.remove('busy');listen.textContent=listen.disabled?'Listening is off':'Listen';
  }
  function cancel(){
+  stopSample();$('suggestions').replaceChildren();
   const old=active;idle();if(old)try{old.abort()}catch{}
   ++seq;silence();$('spellWord').textContent='Spell it';
   for(const e of $('lettersOut').children)e.classList.remove('lit');
@@ -44,7 +45,7 @@
   $('repeatView').hidden=false;
   hint.textContent='Your words';
   const card=find(word);
-  $('wordPic').innerHTML=card?picture(card[0]):'';
+  paint($('wordPic'),entryFor(word));
   $('lettersOut').replaceChildren(...Array.from(small(word),ch=>item('span','',ch===' '?'\u00a0':ch)));
   $('spellWord').disabled=!/[a-z]/i.test(word);
   if(play)replay();
@@ -67,6 +68,7 @@
   next();
  };
  function options(phrases){
+  offerPictures(textChoices(phrases),select);
   const values=new Map();
   const add=s=>{const word=plain(s);if(word&&/[a-z]/i.test(word))values.set(word.toLowerCase(),word)};
   for(const s of phrases)add(s);
@@ -74,7 +76,7 @@
   hint.textContent=values.size?'Tap what you meant to hear it.':'Try again or choose a picture.';
   for(const word of [...values.values()].slice(0,14)){
    const card=find(word),btn=button(word,'',()=>select(word));
-   if(card){btn.innerHTML=picture(card[0]);btn.append(word)}
+   if(card){paint(btn,entryFor(word));btn.append(word)}
    $('heard').append(btn);
   }
  }
@@ -110,9 +112,9 @@
   }catch{cancel();fail('service-not-allowed')}
  };
  $('mic').onclick=async()=>{
-  reset();player.pause();box.showModal();hint.textContent='Say a word or choose a picture.';
-  const last=board==='quick'&&find(states.quick.text);
-  if(last){select(last[1],false);hint.textContent='Practice this word or try another.'}
+  reset();player.pause();$('myClips').hidden=!parts.length;box.showModal();hint.textContent='Say a word or choose a picture.';
+  const last=board==='quick'&&entryFor(states.quick.text);
+  if(last){select(last.title,false);hint.textContent='Practice this word or try another.'}
   local=false;explain();
   if(engine?.available && 'processLocally' in engine.prototype){
    const ticket=seq;
@@ -121,6 +123,14 @@
     if(ticket===seq&&box.open&&!active&&state==='available'){local=true;explain()}
    }catch{}
   }
+ };
+ $('localMatch').onclick=()=>{
+  if(capture){stopSample();return}
+  reset();recordExample(null,pattern=>{
+   const picks=closest(pattern);
+   hint.textContent=picks.length?'Which one? Tap a picture or try again.':'Try again or choose a picture.';
+   offerPictures(picks,select);
+  });
  };
  $('talkClose').onclick=()=>box.close();
  box.addEventListener('close',reset);

@@ -1,0 +1,55 @@
+#desk #phrases:not(.photoGrid) img{display:block;max-height:60%;width:min(75%,110px);object-fit:contain;border-radius:12px;min-height:0}
+#teachPanel{padding:12px;border-radius:16px;background:#eef6ff}
+#teachPanel button,#partEditor button,#shelf button,#markBar button,#partStrip button{border-radius:14px;padding:9px 12px;min-height:44px;line-height:1.18;font-size:1rem}
+#teachPanel button:disabled{opacity:.55}
+#sampleCard,#partError,#partStatus{margin:10px auto}
+#sampleCard svg,#sampleCard img,#wordPic img{display:block;width:94px;height:94px;object-fit:contain;margin:auto;border-radius:16px}
+#voiceBox #localMatch{width:100%;background:#2057b5;color:white;min-height:58px;font-size:1.23rem;order:-1}
+#suggestions{display:flex;gap:9px;margin:12px 0}
+#suggestions:empty,#partStrip:empty{display:none}
+#voiceBox #suggestions button{flex:1;flex-direction:column;min-width:0;padding:8px 4px;background:#effaff;box-shadow:0 4px #acd4ee}
+#suggestions span{overflow-wrap:anywhere;max-width:100%;font-size:1rem}
+#suggestions img,#suggestions svg{width:100%;max-width:98px;height:86px;object-fit:contain;border-radius:10px}
+#heard img{width:38px;height:38px;object-fit:contain;border-radius:8px}
+#markBar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#markBar button{background:#e8f2ff;color:#2050a1;padding:7px}
+#markBar #keepPart{grid-column:span 2;background:#ffdf8b;color:#553900}
+#markBar #loopPart[aria-pressed=true]{background:#14705b;color:white}
+#markNote{display:block;text-align:center;padding-top:7px;color:#204d7c;font-size:1rem}
+#partStrip{display:flex;gap:8px;overflow-x:auto;grid-column:1/-1;padding:4px}
+#partStrip button{flex:none;max-width:260px;overflow-wrap:anywhere;background:white}
+#watchMenu #openShelf{background:#fff0c1;color:#503414}
+#shelf h2,#partEditor h2{margin:0}
+#shelf .dialogbar button,#partEditor .dialogbar button{background:#edf5ff}
+#shelf .moment{display:flex;gap:6px;align-items:center;padding:9px 0;border-bottom:1px solid #dce6f7}
+#shelf .momentTile{display:flex;flex:1;min-width:0;text-align:left;align-items:center;justify-content:flex-start;font-size:1.06rem;gap:10px;overflow-wrap:anywhere;background:#eef5ff;border-radius:16px;padding:11px;color:#163966;text-decoration:none}
+.momentTile .badge{font-size:2rem;flex:none}
+.momentTile img{width:64px;height:64px;object-fit:cover;border-radius:12px}
+#voiceBox #myClips{margin:8px auto;background:#fff0c1;color:#503414;width:100%}
+.momentTile small{display:block;font-size:.94rem}
+#shelf>button{margin-bottom:8px}
+#partForm label{display:flex;flex-direction:column;min-width:0;gap:4px;flex:1;margin:10px 0}
+#partForm input,#partForm select{min-width:0;max-width:100%;width:100%;font-size:1rem;border:1px solid #aac3e3;padding:10px;border-radius:12px}
+#partForm .talkLine{margin:0}
+#partForm #partError{color:#9c2929}
+#partForm button{width:100%;margin-bottom:6px}
+#favoriteSlot{max-width:100%;display:block;margin-top:4px}
+#desk.docked #cinema{max-height:94dvh;overflow-y:auto;padding:4px}
+@media(orientation:portrait),(max-width:740px){
+ #desk.docked #cinema{grid-template-columns:minmax(0,1fr) minmax(102px,30%);max-height:none}
+ #desk.docked #screen{grid-column:1;grid-row:1;align-self:start}
+ #desk.docked #cinemaControls{display:contents}
+ #desk.docked #actions{grid-column:2;grid-row:1;flex-direction:column}
+ #desk.docked #markBar{grid-column:1/-1;display:flex;flex-wrap:wrap}
+ #desk.docked #markBar button{flex:auto;padding:7px 10px}
+ #desk.docked #videoName,#desk.docked #watchHint{display:none}
+ #desk.docked #removeMovie{grid-column:2;font-size:.94rem}
+ #desk.docked #markNote{align-self:center}
+ #desk.docked.floatMode #removeMovie{grid-row:1;align-self:center}
+}
+@media(max-width:455px){
+ #shelf{padding:13px}
+ #shelf .moment{display:grid;grid-template-columns:1fr auto}
+ #shelf .momentTile{grid-row:span 2;align-self:stretch}
+ #shelf .moment button:not(.momentTile){padding:6px 10px}
+}

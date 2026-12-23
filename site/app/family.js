@@ -11,6 +11,7 @@ function confirmRemove(text,accept){
 }
 $('cancelDelete').onclick=()=>$('confirmBox').close();
 function panel(id){
+ if(typeof stopSample==='function')stopSample();
  for(const k of ['board','photo','history']){
   $(k+'Panel').hidden=k!==id;
   $(k+'Tab').setAttribute('aria-pressed',k===id);
@@ -76,7 +77,8 @@ function showTalk(id){
    for(const el of area.children)el.classList.toggle('selected',el===btn);
    states.quick.text=phrase;render();if(!prefs.quiet)say(phrase);
   });
-  if(card)btn.append(imageOf(card));else btn.innerHTML=picture(art);
+  const photo=card||cards.find(c=>c.slot===art);
+  if(photo)btn.append(imageOf(photo));else btn.innerHTML=picture(art);
   btn.append(item('span','cardName',title));btn.title=phrase;
   btn.setAttribute('aria-label',title===phrase?title:title+' — '+phrase);
   if(states.quick.text===phrase)btn.classList.add('selected');
@@ -277,7 +279,9 @@ function resetPhoto(){
 }
 async function loadCards(){
  cards=await dbOp('getAll');photoReady=true;listCards();
- if(talking==='photos'){states.quick.text='';showTalk('photos')}
+ if(talking==='photos')states.quick.text='';
+ if(board==='quick')showTalk(talking);
+ if(typeof refreshTargets==='function')refreshTargets();
  if(learning==='myWords')showLearn('myWords');
 }
 function listCards(){
@@ -287,12 +291,12 @@ function listCards(){
   title.append(item('b','',card.title),item('small','',card.phrase||card.title));
   const edit=button('Edit','subtle',()=>{
    resetPhoto();activeId=card.id;$('thumb').src=card.img;$('thumb').hidden=false;
-   $('cardLabel').value=card.title;$('cardPhrase').value=card.phrase;
+   $('favoriteSlot').value=card.slot||'';$('cardLabel').value=card.title;$('cardPhrase').value=card.phrase;
    $('saveCard').textContent='Update card';$('cancelEdit').hidden=false;
    $('options').scrollTop=0;
   });
   const remove=button('Remove','danger',()=>confirmRemove('Remove “'+card.title+'” from Wordwing on this device?',async()=>{
-   try{await dbOp('delete',card.id);if(activeId===card.id)resetPhoto();await loadCards();$('photoMessage').textContent='Card removed.'}
+   try{await dbOp('delete',card.id);const next={...samples};delete next['photo-'+card.id];saveSamples(next);if(activeId===card.id)resetPhoto();await loadCards();$('photoMessage').textContent='Card removed.'}
    catch{$('photoMessage').textContent='Could not remove this card. Please try again.'}
   }));
   row.append(imageOf(card),title,edit,remove);area.append(row);
@@ -330,7 +334,9 @@ $('photoForm').onsubmit=async e=>{
  if(!photoReady){cardError();return}
  const title=$('cardLabel').value.trim(),phrase=$('cardPhrase').value.trim();
  if(!title||$('thumb').hidden){$('photoMessage').textContent='Choose a photo and enter a label.';return}
- const value={title,phrase,img:$('thumb').src};if(activeId!==null)value.id=activeId;
+ const slot=$('favoriteSlot').value;
+ if(slot&&cards.some(c=>c.slot===slot&&c.id!==activeId)){$('photoMessage').textContent='That picture is already assigned. Edit its existing photo card first.';return}
+ const value={title,phrase,slot,img:$('thumb').src};if(activeId!==null)value.id=activeId;
  $('saveCard').disabled=true;
  try{
   await dbOp('put',value);resetPhoto();await loadCards();
@@ -345,6 +351,7 @@ $('pipIcon').innerHTML=icon('pip');
 $('watch').onclick=()=>{silence();$('watchMenu').showModal();$('watchMenu').scrollTop=0};
 $('watchMenu').querySelector('.dismiss').onclick=()=>$('watchMenu').close();
 function closeFilm(){
+ resetMarks();
  player.pause();player.removeAttribute('src');player.removeAttribute('poster');player.load();
  if(filmUrl)URL.revokeObjectURL(filmUrl);
  filmUrl=null;videoWord=null;$('desk').classList.remove('docked','floatMode');$('cinema').hidden=true;
@@ -378,8 +385,8 @@ function syncVideoCase(){
  if(t>0&&t<12.9)player.currentTime=t;
  if(playing)playFilm();
 }
-function startFilm(word,file){
- closeFilm();dock(false);videoWord=word;
+function startFilm(word,file,part=null){
+ closeFilm();dock(false);videoWord=word;beginMedia(word,file);
  $('tryIt').hidden=!word;
  if(word){
   const clip=word+(prefs.lower?'':'-upper');player.poster='./lessons/'+clip+'.png';player.src='./lessons/'+clip+'.mp4';player.controls=false;
@@ -388,9 +395,10 @@ function startFilm(word,file){
   pick('practice');showLearn('write',standard.findIndex(x=>x[0]===word));
  }else{
   player.controls=true;filmUrl=URL.createObjectURL(file);player.src=filmUrl;
-  $('videoName').textContent='My video';movieTalk();
+  $('videoName').textContent=file.name;movieTalk();
   $('watchHint').textContent='Choose any board while the video stays open. This file stays here until you close it or reload.';
  }
+ if(part)applyPart(part);
  playFilm();
 }
 $('pickVideo').onclick=()=>$('videoFile').click();
@@ -407,7 +415,7 @@ player.onplay=()=>$('toggleMovie').textContent='Pause';
 player.onpause=player.onended=()=>$('toggleMovie').textContent='Play';
 player.onerror=()=>{if(player.getAttribute('src'))$('watchHint').textContent='This video could not play. Try another MP4 file with H.264 video.'};
 $('toggleMovie').onclick=()=>{if(player.paused)playFilm();else player.pause()};
-$('replay').onclick=()=>{player.currentTime=0;playFilm()};
+$('replay').onclick=()=>{player.currentTime=partStart();playFilm()};
 $('tryIt').onclick=()=>{
  player.pause();pick('practice');showLearn('write',standard.findIndex(x=>x[0]===videoWord));
 };

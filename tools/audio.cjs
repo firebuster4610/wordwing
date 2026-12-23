@@ -8,7 +8,7 @@ class Element{
  pause(){}
  showModal(){this.open=true}
  blur(){}
- addEventListener(){}
+ addEventListener(n,f){this[n]=f}
  append(...kids){this.children.push(...kids)}
  add(k){this.append(k)}
  replaceChildren(...kids){this.children=kids}
@@ -31,8 +31,8 @@ const engine={getVoices:()=>[{lang:'en-US',voiceURI:'local',localService:true}],
 const captures=[];
 class Recognition {start(){captures.push(this)} abort(){}}
 const win={SpeechRecognition:Recognition,AudioContext,speechSynthesis:engine};
-const load=()=>new Function('window','document','navigator','localStorage','Option','SpeechSynthesisUtterance',scripts+'\nreturn {prefs,CLIPS,$,states,showLearn,speech,say,add};')(win,document,{}, {getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},class {constructor(t,v){this.value=v}},class {constructor(t){this.text=t}});
-const {prefs,CLIPS,$,states,showLearn,speech,say,add}=load();
+const load=()=>new Function('window','document','navigator','localStorage','Option','SpeechSynthesisUtterance',scripts+'\nreturn {prefs,CLIPS,$,states,showLearn,speech,say,add,distance,trimSample,closest,textChoices,saveSamples,seconds,clock,safeStream,partStart};')(win,document,{}, {getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},class {constructor(t,v){this.value=v}},class {constructor(t){this.text=t}});
+const {prefs,CLIPS,$,states,showLearn,speech,say,add,distance,trimSample,closest,textChoices,saveSamples,seconds,clock,safeStream,partStart}=load();
 for (let [k,v] of Object.entries(CLIPS))if(!reference.has(v))reference.set(v,k);
 const wait=()=>new Promise(res=>setImmediate(res));
 async function expect(job,keys=[],words=[]){
@@ -165,5 +165,28 @@ const keydown=key=>callbacks.keydown({key,preventDefault:noop,target:{matches:()
  await expect(()=>$('typeWord').onsubmit({preventDefault:noop}),['request-milk']);
  assert.equal($('lettersOut').children.length,4);
  console.log('PASS picture speech, optional Talk, confirmation, spelling, typed fallback and cancellation');
+ const samplePattern=Array.from({length:10},()=>[0,-10,-20]);
+ const opposite=samplePattern.map(()=>[-40,-30,0]);
+ assert.equal(distance(samplePattern,samplePattern),0);
+ assert.equal(trimSample([{top:-89,f:[]}]),null);
+ assert(saveSamples({juice:[samplePattern],milk:[opposite]}));
+ assert.deepEqual(closest(samplePattern).map(w=>w.title),['Juice']);
+ assert.deepEqual(textChoices(['I want juice','milk','I want juice']).map(w=>w.title),['Juice','Milk']);
+ saveSamples({});
+ assert.equal(seconds('1:23:45'),5025);assert.equal(clock(5025),'1:23:45');
+ assert(Number.isNaN(seconds('0:69')));
+ assert.equal(safeStream('YouTube Kids','https://youtu.be/abcdefghijk',123),null);
+ assert.equal(safeStream('YouTube','https://youtu.be/abcdefghijk',123),'https://www.youtube.com/watch?v=abcdefghijk&t=123s');
+ assert.equal(safeStream('Netflix','https://www.netflix.com/watch/123',16),'https://www.netflix.com/watch/123');
+ assert.equal(safeStream('Netflix','https://netflix.com.evil.example/movie',0),null);
+ assert.equal(safeStream('Disney+','javascript:void(0)',0),null);
+ assert.equal(safeStream('Prime Video','https://www.primevideo.com/detail/abc',0),'https://www.primevideo.com/detail/abc');
+ const video=$('player');video.duration=13;video.currentTime=2.25;video.paused=false;video.play=()=>Promise.resolve();
+ $('setIn').click();assert.equal(partStart(),2);
+ video.currentTime=5.5;$('setOut').click();assert.equal(video.currentTime,2);
+ assert.equal($('loopPart')['aria-pressed'],'true');
+ video.currentTime=6.25;video.timeupdate();assert.equal(video.currentTime,2);
+ $('loopPart').click();video.currentTime=8;video.timeupdate();assert.equal(video.currentTime,8);
+ console.log('PASS local sample ranking, suggested pictures, timestamps, streaming hosts, loop and release');
  console.log('PASS – touch, case, keyboard, Speak, punctuation, local voice, bundled audio, quiet, settings, practice');
 })().catch(e=>{console.error(e);process.exitCode=1});
