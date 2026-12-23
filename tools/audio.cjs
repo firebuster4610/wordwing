@@ -5,6 +5,9 @@ const callbacks={},elements={},noop=()=>{},played=[],spoken=[],storage={},refere
 class Element{
  constructor(){Object.assign(this,{style:{setProperty:noop},children:[],dataset:{},type:'',textContent:'',value:'',classList:{add:noop,remove:noop,toggle:noop}});this.parentElement=this}
  get options(){return this.children}
+ pause(){}
+ showModal(){this.open=true}
+ blur(){}
  addEventListener(){}
  append(...kids){this.children.push(...kids)}
  add(k){this.append(k)}
@@ -25,7 +28,9 @@ class AudioContext {
  createBufferSource(){return {playbackRate:{},connect:noop,start(){played.push(this.buffer);queueMicrotask(()=>this.onended?.())},stop:noop}}
 }
 const engine={getVoices:()=>[{lang:'en-US',voiceURI:'local',localService:true}],speak(u){spoken.push(u.text);u.onend()},cancel:noop};
-const win={AudioContext,speechSynthesis:engine};
+const captures=[];
+class Recognition {start(){captures.push(this)} abort(){}}
+const win={SpeechRecognition:Recognition,AudioContext,speechSynthesis:engine};
 const load=()=>new Function('window','document','navigator','localStorage','Option','SpeechSynthesisUtterance',scripts+'\nreturn {prefs,CLIPS,$,states,showLearn,speech,say,add};')(win,document,{}, {getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},class {constructor(t,v){this.value=v}},class {constructor(t){this.text=t}});
 const {prefs,CLIPS,$,states,showLearn,speech,say,add}=load();
 for (let [k,v] of Object.entries(CLIPS))if(!reference.has(v))reference.set(v,k);
@@ -129,5 +134,36 @@ const keydown=key=>callbacks.keydown({key,preventDefault:noop,target:{matches:()
  mode='stall';typeWord('cat');assert.equal($('speak')['aria-label'],'Stop blending');$('speak').click();assert.equal($('speak')['aria-label'],undefined);
  await new Promise(r=>setTimeout(r,1250));assert.deepEqual(played,['blend-cat']);
  console.log('PASS 133 blends, 6 lessons, quiet, disable, stop, fast taps and fallback');
+ mode='play';set('quiet',false);set('voice','');set('blend',true);
+ $('quick').click();$('favorites').click();
+ const favorites=$('phrases').children;
+ assert.equal(favorites.length,12);
+ for(const card of favorites){
+  assert.ok(card.innerHTML.includes('<svg'));
+  await expect(()=>card.click(),['request-'+card.title.toLowerCase().replace(/’/g,"'")]);
+  assert.equal($('draft').textContent,card.title);
+ }
+ $('daily').click();await expect(()=>$('phrases').children[7].click(),['request-i want juice']);
+ await $('mic').onclick();
+ assert.equal($('lettersOut').children.length,5);
+ assert.equal($('listenNow').hidden,false);assert.equal($('listenNow').disabled,true);
+ $('listenNow').click();assert.equal(captures.length,0);
+ set('remoteOkay',true);
+ $('listenNow').click();assert.equal(captures.length,1);
+ const result=Object.assign([{transcript:'I want juice'}],{isFinal:true});
+ await expect(()=>captures[0].onresult({results:[result]}));
+ assert.equal($('heard').children.length,4);
+ await expect(()=>$('heard').children[3].click(),['request-juice']);
+ assert.equal($('lettersOut').children.length,5);
+ await expect(()=>$('spellWord').click(),['J','U','I','C','E','request-juice']);
+ $('listenNow').click();$('listenNow').click();
+ captures[1].onresult({results:[result]});assert.equal($('heard').children.length,0);
+ $('listenNow').click();captures[2].onerror({error:'not-allowed'});
+ assert.match($('talkHint').textContent,/access is off/);
+ assert.ok(!JSON.stringify(storage).includes('juice'));
+ $('manualWord').value='milk';
+ await expect(()=>$('typeWord').onsubmit({preventDefault:noop}),['request-milk']);
+ assert.equal($('lettersOut').children.length,4);
+ console.log('PASS picture speech, optional Talk, confirmation, spelling, typed fallback and cancellation');
  console.log('PASS – touch, case, keyboard, Speak, punctuation, local voice, bundled audio, quiet, settings, practice');
 })().catch(e=>{console.error(e);process.exitCode=1});

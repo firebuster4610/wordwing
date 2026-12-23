@@ -13,14 +13,18 @@
 <link rel="icon" href="./bird.svg">
 <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./family.css">
+<link rel="stylesheet" href="./listen.css">
 <script defer src="./voice.js"></script>
 <script defer src="./phonics.js"></script>
 <script defer src="./c-sounds.js"></script>
 <script defer src="./blends.js"></script>
 <script defer src="./speech.js?v=5"></script>
 <script defer src="./art.js"></script>
-<script defer src="./app.js?v=5"></script>
-<script defer src="./family.js?v=5"></script>
+<script defer src="./app.js?v=6"></script>
+<script defer src="./requests.js"></script>
+<script defer src="./favorites.js"></script>
+<script defer src="./family.js?v=6"></script>
+<script defer src="./listen.js"></script>
 <script defer src="../install.js"></script>
 </head>
 <body>
@@ -34,6 +38,7 @@
   <button id="practice" data-icon="book" aria-pressed="false">Practice</button>
  </nav>
  <div class="tools">
+  <button id="mic" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></svg>Talk</button>
   <button id="watch" data-icon="video" aria-haspopup="dialog">Watch</button>
   <button id="case" title="Switch letter case" aria-label="Use lowercase letters" aria-pressed="false">Aa</button>
   <button id="settings" data-icon="gear" title="Settings" aria-label="Settings" aria-haspopup="dialog"></button>
@@ -53,7 +58,7 @@
  </div>
 </section>
 <section id="talk" hidden aria-label="Picture boards">
- <div class="modes"><button id="daily" aria-pressed="true">Everyday</button><button id="movies" aria-pressed="false">Movie words</button><button id="photos" aria-pressed="false">My photos</button></div>
+ <div class="modes"><button id="favorites" aria-pressed="false">Favorites</button><button id="daily" aria-pressed="true">Everyday</button><button id="movies" aria-pressed="false">Movies</button><button id="photos" aria-pressed="false">My photos</button></div>
  <div id="phrases" aria-label="Choose a message"></div>
 </section>
 <section id="learn" hidden aria-label="Practice">
@@ -122,7 +127,7 @@
  <div class="modes" id="optionTabs"><button id="boardTab" aria-pressed="true">Board</button><button id="photoTab" aria-pressed="false">Photos</button><button id="historyTab" aria-pressed="false">Progress</button></div>
  <div id="boardPanel">
 <p class="caption" role="status" id="offline">Checking offline availability…</p><a href="../" target="_blank" rel="noopener">Installation guide and community</a>
- <label class="row" for="start">Open on<select id="start"><option value="spell">Spell</option><option value="daily">Everyday</option><option value="movies">Movie words</option><option value="photos">My photos</option><option value="find">Sounds</option><option value="write">Words</option></select></label>
+ <label class="row" for="start">Open on<select id="start"><option value="spell">Spell</option><option value="favorites">Favorites</option><option value="daily">Everyday</option><option value="movies">Movie words</option><option value="photos">My photos</option><option value="find">Sounds</option><option value="write">Words</option></select></label>
  <label class="row" for="quiet">Quiet exploration<input id="quiet" type="checkbox" role="switch"></label>
  <p class="caption">Mutes automatic typing and picture speech. Practice sound tiles, Hear sound, Speak and Listen still play.</p>
  <label class="row" for="echo">Speak keys as I type<input id="echo" type="checkbox" role="switch" checked></label>
@@ -177,6 +182,20 @@
   <p class="caption">The latest 500 observations stay in this browser. Clearing its data can erase these records.</p>
  </div>
  <button id="done" class="primary">Done</button>
+</dialog>
+<dialog id="voiceBox" aria-labelledby="talkTitle">
+ <div class="dialogbar"><h2 id="talkTitle">Talk</h2><button id="talkClose" aria-label="Close Talk" data-icon="x"></button></div>
+ <div id="talkHint" role="status">Say a word or choose a picture.</div>
+ <button id="listenNow" class="primary">Listen</button>
+ <div id="heard"></div>
+ <div id="repeatView" hidden>
+  <div id="wordPic"></div><div id="lettersOut"></div>
+  <div class="talkLine"><button id="hearWord">Hear again</button><button id="spellWord" class="primary">Spell it</button></div>
+ </div>
+ <form id="typeWord" class="talkLine"><input id="manualWord" type="text" maxlength="90" autocomplete="off" aria-label="Type or dictate words" placeholder="Type or dictate"><button>Show</button></form>
+ <button id="goPictures">Choose a picture</button>
+ <p class="caption" id="micInfo"></p>
+ <label id="remoteRow" hidden><input type="checkbox" id="remoteOkay"> Allow browser speech processing for this session</label>
 </dialog>
 <div id="toast" role="status" hidden></div>
 <dialog id="confirmBox" aria-labelledby="confirmText"><h3 id="confirmText"></h3><div class="dialogbar"><button class="subtle" id="cancelDelete">Cancel</button><button class="danger" id="doDelete">Remove</button></div></dialog>

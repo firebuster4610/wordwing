@@ -1,0 +1,34 @@
+#desk .tools #mic{aspect-ratio:auto;width:auto;height:clamp(46px,6vmin,56px);padding:0 15px;border-radius:50px;background:#155f55;color:white;font-size:1.05rem}
+#desk header nav{position:static;transform:none}
+#desk header{flex-wrap:wrap}
+#talk .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,680px);gap:2px}
+#talk .modes button{min-width:0;padding:0 2px;font-size:clamp(.9rem,2vw,1.1rem)}
+#talk #phrases:not(.photoGrid){overflow-y:auto;grid-template-rows:repeat(3,minmax(98px,1fr));padding:3px 4px 9px}
+#talk #phrases:not(.photoGrid) button{font-size:clamp(.96rem,2.1vmin,1.48rem);line-height:1.06;gap:4px}
+#talk #phrases:not(.photoGrid) svg{min-height:36px;max-height:62%}
+#voiceBox{border:0;border-radius:26px;background:white;color:var(--ink);padding:22px;width:min(94vw,510px);max-height:92dvh;overflow:auto;text-align:center;font-size:1.1rem}
+#voiceBox::backdrop{background:#13366699}
+#voiceBox button{min-height:48px;border-radius:16px;padding:9px 15px}
+#voiceBox button:not(.primary){background:#e8f2ff;color:#174883}
+#voiceBox #listenNow{width:100%;margin:12px auto;background:#167164;color:white;font-size:1.35rem}
+#voiceBox #listenNow.busy{background:#a93a44}
+#heard,.talkLine{display:flex;gap:9px;justify-content:center;margin:12px 0}
+#heard{flex-wrap:wrap}
+#heard:empty{display:none}
+#heard button{max-width:100%;overflow-wrap:anywhere}
+#heard button svg{width:44px;height:44px}
+#manualWord{min-width:0;flex:1;border:2px solid #bed5ed;border-radius:14px;padding:9px;font:inherit;color:inherit}
+#wordPic svg{width:90px;height:90px}
+#lettersOut{font-size:clamp(1.65rem,7vw,2.45rem);overflow-wrap:anywhere;white-space:pre-wrap}
+#lettersOut span{display:inline-block;padding:0 .06em}
+#lettersOut .lit{background:#ffe587;border-radius:8px}
+#remoteRow{font-size:1rem;text-align:left}
+#remoteOkay{width:21px;height:21px;vertical-align:middle}
+#micInfo{margin:14px 0 8px}
+@media(max-width:1050px){#desk header nav{order:3;width:100%;justify-content:space-around}#desk header nav button{flex:1}}
+@media(max-width:760px){#talk #phrases:not(.photoGrid){grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(90px,1fr))}
+#desk .tools #mic{padding:0 11px;font-size:1rem}#desk .tools{gap:6px}}
+@media(max-width:470px){#desk header h1>span{display:none}#desk .tools #mic{padding:0 10px}#desk header{column-gap:4px}#desk .tools #watch{font-size:1rem}}
+@media(max-width:370px){#desk .tools #mic svg,#desk .tools #watch svg{display:none}#talk .modes button{font-size:.85rem}#desk .tools button{min-width:40px}}
+@media(max-height:520px) and (orientation:landscape){#desk header h1>span,#desk .tools #watch svg,#desk .tools #mic svg{display:none}#desk header nav{order:0;width:auto}#desk header nav button{padding:0 7px}#desk header nav svg{display:none}}
+#voiceBox #listenNow:disabled{background:#e6edf5;color:#415570;cursor:default}#voiceBox .caption{text-align:left}#voiceBox #remoteRow:not([hidden]){display:block;padding:8px;background:#fff4d6;border-radius:10px}

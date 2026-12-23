@@ -1,12 +1,13 @@
 # Wordwing
 
-A free, browser-based communication board and English phonics practice space. Explore independently, point to a picture or type a message. Spelling is optional. No account, ads, timed drills or microphone required.
+A free, browser-based communication board and English phonics practice space. Explore independently, point to a picture or type a message. Spelling is optional. No account, ads or timed drills. The microphone is optional.
 
 [Home](https://firebuster4610.github.io/wordwing/) · [Open the board](https://firebuster4610.github.io/wordwing/app/) · [Contribute](CONTRIBUTING.md)
 
 ## Getting started
 
 - **Spell** reads messages with an available local English voice. The bundled audio covers common words and spells unfamiliar ones. Type CAT to try one of 133 short blends. Enable Speak keys as I type and Blend words automatically in Settings.
+- **Talk** listens to one short English utterance after a tap. Select the intended phrase or word, then choose Spell it for highlighted letter names and a replay. Recognition can be wrong. Wordwing never scores pronunciation. Type or use keyboard dictation if recognition is unavailable.
 - **Quick words** offers everyday messages, movie comments and optional photo cards.
 - **Practice** has 26 example sounds and six starter words. Q is paired with U. X appears at the end of box. Synthesized examples illustrate one pronunciation and may not match every accent.
 - **Watch** includes short lessons for cat, sun and mat. Personal videos can be played locally. Other streaming apps have their own playback rules.
@@ -20,6 +21,8 @@ Open the board using HTTPS. In Safari on iPad or iPhone, choose Share → Add to
 The app checks for updates on reopening, when reconnecting or returning to the app, and hourly while open. Close all Wordwing windows and reopen to apply a downloaded update. A fork or the separate private edition does not follow this deployment.
 
 ## Privacy
+
+Talk requests on-device English recognition when the browser confirms availability. Otherwise an adult must opt in on the Talk panel before browser recognition can run. That service may send audio to its provider and may require a connection. Permission is kept only in this open page. Keyboard dictation has separate device privacy settings. Wordwing does not record or persist Talk audio or transcripts. Close Talk to discard the current words.
 
 No learner account, server database, analytics or third-party runtime scripts. GitHub Pages receives web requests. Settings and optional practice logs use localStorage. Photo cards use IndexedDB. Drafts are in memory. Data is local to this browser profile and origin, not encrypted by the app. Sites on the same hostname can share an origin even across different repository paths. Use a dedicated domain for stronger isolation. Do not put private details on shared devices. Clearing browser data may erase saved items. Changing hosts or installing separately can start a fresh profile. Keep a copy of original photos and export wanted practice logs first.
 

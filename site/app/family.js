@@ -64,9 +64,9 @@ function imageOf(card){
 }
 function showTalk(id){
  if(id!==talking){silence();states.quick.text=''}
- talking=id;press(['daily','movies','photos'],id);
+ talking=id;press(['favorites','daily','movies','photos'],id);
  const area=$('phrases');area.replaceChildren();area.classList.toggle('photoGrid',id==='photos');
- const set=id==='daily'?phrases:id==='movies'?movieCards:cards.map(c=>[null,c.title,c.phrase||c.title,c]);
+ const set=id==='favorites'?favorites:id==='daily'?phrases:id==='movies'?movieCards:cards.map(c=>[null,c.title,c.phrase||c.title,c]);
  if(!set.length){
   const intro=item('div','emptyInfo','Your photo cards will appear here.');
   intro.append(button('Add a photo','subtle',()=>{$('settings').click();panel('photo')}));area.append(intro);
@@ -84,7 +84,7 @@ function showTalk(id){
  }
  if(board==='quick')render();
 }
-for(const id of ['daily','movies','photos'])$(id).onclick=()=>showTalk(id);
+for(const id of ['favorites','daily','movies','photos'])$(id).onclick=()=>showTalk(id);
 function displayBoard(){
  const finding=board==='practice'&&learning==='find';
  $('strip').hidden=finding;$('soundPrompt').hidden=!finding;
@@ -413,6 +413,6 @@ $('tryIt').onclick=()=>{
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!document.pictureInPictureElement)player.pause()});
 resetGroup(group);recordLabel();setupPhotos();
-if(['movies','daily','photos'].includes(prefs.start)){pick('quick');showTalk(prefs.start)}
+if(['favorites','movies','daily','photos'].includes(prefs.start)){pick('quick');showTalk(prefs.start)}
 else if(['find','write'].includes(prefs.start)){pick('practice');showLearn(prefs.start)}
 else displayBoard();

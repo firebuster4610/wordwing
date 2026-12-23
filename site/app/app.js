@@ -27,14 +27,14 @@ let prefs={quiet:false,grow:true,start:'spell',level:0,echo:true,blend:true,cSou
 try{
  const old=JSON.parse(localStorage.getItem('ww-options')||'{}');
  for(const k of ['echo','blend','auto','plain','lower','quiet','grow'])if(typeof old[k]==='boolean')prefs[k]=old[k];
- if(['spell','movies','daily','photos','write','find'].includes(old.start))prefs.start=old.start;
+ if(['spell','favorites','movies','daily','photos','write','find'].includes(old.start))prefs.start=old.start;
  if(Number.isInteger(old.level)&&old.level>=0&&old.level<7)prefs.level=old.level;
  if(['0.75','0.95','1.1'].includes(old.rate))prefs.rate=old.rate;
  if(typeof old.voice==='string')prefs.voice=old.voice;
  if(['hard-c','soft-c','C'].includes(old.cSound))prefs.cSound=old.cSound;
 }catch{}
 function save(){try{localStorage.setItem('ww-options',JSON.stringify(prefs))}catch{}}
-let talking='daily', learning='find', cards=[], board='spell', alt=false, reading=false, toastTimer, hiddenExample=false, task=0;
+let talking='favorites', learning='find', cards=[], board='spell', alt=false, reading=false, toastTimer, hiddenExample=false, task=0;
 const states={spell:{text:'',undo:''},quick:{text:''},practice:{text:'',undo:''}};
 const current=()=>states[board];
 const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ.?';
@@ -44,7 +44,7 @@ const standard=[['mat','MAT'],['cat','ACT'],['sun','SUN'],['dog','DGO'],['map','
 let lessons=standard;
 const phrases=[
  ['yes','Yes','Yes'],['no','No','No'],['stop','Stop','Stop'],['help','Help','I need help'],
- ['more','More','I want more'],['done','All done','All done'],['break','Break','I need a break'],['water','Water','I need water'],
+ ['more','More','I want more'],['done','All done','All done'],['break','Break','I need a break'],['juice','Juice','I want juice'],
  ['bathroom','Bathroom','I need the bathroom'],['hungry','Hungry','I am hungry'],['hurt','I hurt','I hurt'],['love','I love you','I love you']
 ];
 function notice(msg){
@@ -70,6 +70,10 @@ function say(text){
  if(!text.trim()){notice(board==='quick'?'Choose a message first.':'Tap a letter first.');return}
  silence();
  if(!$('options').open){reading=true;label($('speak'),'stop','Stop');$('speak').classList.add('stop');$('speak').setAttribute('aria-label','Stop reading')}
+ const request=requestKey(text);
+ if(Object.hasOwn(CLIPS,request)){
+   speech.playClip(request,Number(prefs.rate),finish);return;
+ }
  const sentence=text.trim().toLowerCase().replace(/(^|[.?!]\s+)([a-z])/g,(_,a,b)=>a+b.toUpperCase()).replace(/\bi\b/g,'I');
  const message=board!=='quick' && /^c[.?!]*$/i.test(sentence)?cClip():{text:sentence};
  speech.send({...message,rate:Number(prefs.rate),voice:prefs.voice,note:notice,end:finish});
