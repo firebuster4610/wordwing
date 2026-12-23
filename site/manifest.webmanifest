@@ -1,0 +1,1 @@
+{"name":"Wordwing","short_name":"Wordwing","id":"./app/","scope":"./","start_url":"./app/","display":"standalone","background_color":"#e1f4ff","theme_color":"#e1f4ff","icons":[{"src":"bird192.png","sizes":"192x192","type":"image/png"},{"src":"bird512.png","sizes":"512x512","type":"image/png"}]}

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 960" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1">
+ <stop stop-color="#e1f4ff"/><stop offset=".7" stop-color="#cce9ff"/><stop offset="1" stop-color="#c3e0ff"/>
+ </linearGradient>
+ <linearGradient id="far" x2="0" y2="1">
+ <stop stop-color="#b3d6fc"/><stop offset="1" stop-color="#9bc7f9"/>
+ </linearGradient>
+ <path id="cloud" d="M0 108C-12 71 24 40 56 51C72 -12 165 -20 184 46C219 32 242 55 243 79C269 73 286 89 291 108Z"/>
+ <g id="sprig" fill="#8cc6ee">
+ <path d="M5 1Q60 20 89 115" stroke="#77aedf" stroke-width="4" fill="none"/>
+ <ellipse cx="19" cy="9" rx="27" ry="13" transform="rotate(30 19 9)"/>
+ <ellipse cx="63" cy="27" rx="15" ry="31" transform="rotate(-8 63 27)"/>
+ <ellipse cx="28" cy="51" rx="33" ry="15" transform="rotate(22 28 51)" fill="#71b5e5"/>
+ <ellipse cx="92" cy="61" rx="14" ry="31" transform="rotate(22 92 61)"/>
+ <ellipse cx="55" cy="86" rx="36" ry="17" transform="rotate(28 55 86)"/>
+ </g>
+ <g id="daisy" fill="white"><circle cx="0" cy="-10" r="7"/><circle cx="10" cy="-2" r="7"/><circle cx="6" cy="9" r="7"/><circle cx="-6" cy="9" r="7"/><circle cx="-10" cy="-2" r="7"/><circle r="6" fill="#ffcc56"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h1440v960H0z"/>
+<g fill="#fff" opacity=".67"><use href="#cloud" transform="translate(-111 159) scale(.84 .91)"/><use href="#cloud" transform="translate(1304 315) scale(1.09 1)"/><use href="#cloud" transform="translate(-92 518) scale(.68)"/><use href="#cloud" transform="translate(1320 71) scale(.59)"/></g>
+<g stroke="#89baf0" stroke-width="4" fill="none" stroke-linecap="round"><path d="M49 358q13 -6 22 6q7 -15 20 -15m-61 40q9 -5 16 5q4 -10 13 -11"/><path d="M1356 529q10 -7 21 2q4 -13 18 -16"/></g>
+<path d="M0 709Q161 675 422 869T923 869Q1281 666 1440 702V960H0" fill="#eaf6ff" opacity=".8"/>
+<path d="M0 785Q140 762 329 862T786 907T1081 848Q1275 737 1440 760V960H0" fill="url(#far)"/>
+<path d="M0 870Q180 863 327 904T781 934T1193 902Q1329 868 1440 873V960H0" fill="#98c0f1"/>
+<path d="M0 915Q110 865 297 925T867 955T1303 917Q1361 906 1440 912V960H0" fill="#abdafa"/>
+<use href="#sprig" transform="translate(-2 822) scale(1.12 1.31)"/><use href="#sprig" transform="translate(1440 843) scale(-1.16 1.14)"/>
+<use href="#daisy" transform="translate(87 920) rotate(12)"/><use href="#daisy" transform="translate(129 936) scale(.59)"/><use href="#daisy" transform="translate(1377 931) rotate(-21) scale(1.1)"/><use href="#daisy" transform="translate(1330 916) rotate(23) scale(.63)"/>
+</svg>

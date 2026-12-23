@@ -1,0 +1,133 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),cp=require('node:child_process');
+const path=process.argv[2]||'site/app',html=fs.readFileSync(path+'/index.html','utf8');
+const scripts=[...html.matchAll(/<script defer src=".\/(.*?)"/g)].filter(q=>!q[1].includes('install.js')).map(q=>fs.readFileSync(path+'/'+q[1].split('?')[0],'utf8')).join('\n');
+const callbacks={},elements={},noop=()=>{},played=[],spoken=[],storage={},reference=new Map();
+class Element{
+ constructor(){Object.assign(this,{style:{setProperty:noop},children:[],dataset:{},type:'',textContent:'',value:'',classList:{add:noop,remove:noop,toggle:noop}});this.parentElement=this}
+ get options(){return this.children}
+ addEventListener(){}
+ append(...kids){this.children.push(...kids)}
+ add(k){this.append(k)}
+ replaceChildren(...kids){this.children=kids}
+ getAttribute(k){return this[k]}
+ setAttribute(k,v){this[k]=String(v)}
+ removeAttribute(k){delete this[k]}
+ querySelector(){return new Element()}
+ click(){this.onclick()}
+}
+for(const m of html.matchAll(/<[^>]+ id="([^"]+)"[^>]*>/g)){
+ const el=elements[m[1]]=new Element(); if(m[0].includes('type="checkbox"'))el.type='checkbox';
+}
+const document={getElementById:k=>{assert.ok(elements[k],k);return elements[k]},createElement:()=>new Element(),body:new Element(),addEventListener:(n,f)=>{callbacks[n]=f},querySelectorAll:()=>[],querySelector:()=>null};
+class AudioContext {
+ state='running';
+ async decodeAudioData(buf){const key=reference.get(Buffer.from(buf).toString('base64'));assert.ok(key);return key}
+ createBufferSource(){return {playbackRate:{},connect:noop,start(){played.push(this.buffer);queueMicrotask(()=>this.onended?.())},stop:noop}}
+}
+const engine={getVoices:()=>[{lang:'en-US',voiceURI:'local',localService:true}],speak(u){spoken.push(u.text);u.onend()},cancel:noop};
+const win={AudioContext,speechSynthesis:engine};
+const load=()=>new Function('window','document','navigator','localStorage','Option','SpeechSynthesisUtterance',scripts+'\nreturn {prefs,CLIPS,$,states,showLearn,speech,say,add};')(win,document,{}, {getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},class {constructor(t,v){this.value=v}},class {constructor(t){this.text=t}});
+const {prefs,CLIPS,$,states,showLearn,speech,say,add}=load();
+for (let [k,v] of Object.entries(CLIPS))if(!reference.has(v))reference.set(v,k);
+const wait=()=>new Promise(res=>setImmediate(res));
+async function expect(job,keys=[],words=[]){
+ played.length=spoken.length=0;job();await wait();
+ assert.deepEqual(played,keys);assert.deepEqual(spoken,words);
+}
+const tap=(letter,row='keys')=>$(row).children.find(k=>k.dataset.key===letter).click();
+const set=(key,val)=>{let el=$(key);el[el.type==='checkbox'?'checked':'value']=val;el.onchange()};
+const keydown=key=>callbacks.keydown({key,preventDefault:noop,target:{matches:()=>false,closest:()=>false}});
+(async()=>{
+ for(const key of ['hard-c','soft-c','sound-C','cat','city','C']){
+  const buf=cp.execFileSync('ffmpeg',['-loglevel','error','-i','-','-ar','16000','-ac','1','-f','f32le','-'],{input:Buffer.from(CLIPS[key],'base64')});
+  const wave=new Float32Array(buf.buffer,buf.byteOffset,buf.length/4);
+  const active=wave.filter(x=>Math.abs(x)>.03).length/16000;
+  assert.ok(active>.025 && Math.max(...wave.map(Math.abs))<1);
+  console.log('decoded',key,wave.length/16000,'s, active',active,'s');
+ }
+ assert.equal(prefs.blend,true);set('blend',false);
+ assert.equal($('keys').children[2].textContent,'C');
+ assert.equal($('keys').children[2]['aria-label'],'c');
+ await expect(()=>tap('C'),['hard-c']);
+ await expect(()=>$('speak').click(),['hard-c']);
+ await expect(()=>tap('.'),['hard-c']);
+ $('clear').click();$('case').click();
+ assert.equal($('keys').children[2].textContent,'c');
+ await expect(()=>tap('C'),['hard-c']);assert.equal($('draft').textContent,'c');
+ await expect(()=>{tap('A');tap('T')},['A','T']);assert.equal($('draft').textContent,'cat');
+ await expect(()=>$('speak').click(),[],['Cat']);
+ await expect(()=>tap('.'),[],['Cat.']);
+ $('clear').click();
+ await expect(()=>keydown('c'),['hard-c']);await expect(()=>keydown('Enter'),['hard-c']);
+ set('quiet',true);$('clear').click();
+ await expect(()=>tap('C'));await expect(()=>$('speak').click(),['hard-c']);
+ set('quiet',false);set('echo',false);await expect(()=>tap('C'));set('echo',true);
+ set('cSound','C');await expect(()=>tap('C'),['C']);
+ set('cSound','soft-c');$('clear').click();
+ await expect(()=>tap('C'),['soft-c']);await expect(()=>$('speak').click(),['soft-c']);
+ await expect(()=>say('city'),[],['City']);assert.equal(JSON.parse(storage['ww-options']).cSound,'soft-c');
+ set('voice','built-in');await expect(()=>say('city'),['city']);await expect(()=>say('cat'),['cat']);
+ $('practice').click();showLearn('write',1);await expect(()=>tap('C','choices'),['hard-c']);await expect(()=>$('listen').click(),['cat']);
+ showLearn('find');set('level','2');await expect(()=>$('targets').children[0].click(),['sound-C']);
+ assert.equal($('cue').textContent,'c  ·  cat');
+ assert.deepEqual(speech.fallback('I like the cat.').spelled,false);
+ assert.deepEqual(speech.fallback('Zqx').tokens,['Z','Q','X']);
+ let mode='play', calls=0;
+ global.Audio=class extends Element{
+  pause(){this.paused=true}
+  play(){
+   calls++;
+   this.currentTime=0;
+   if(mode==='reject')return Promise.reject(Error('blocked'));
+   if(mode==='stall')return new Promise(()=>{});
+   this.paused=false;
+   assert.ok(this.src.startsWith('data:audio/mpeg;base64,'));
+   played.push(reference.get(this.src.split(',')[1]));
+   queueMicrotask(()=>{if(!this.paused)this.onended?.()});
+   return Promise.resolve()
+  }
+ };
+ set('quiet',true);set('grow',false);set('level','0');
+ await expect(()=>$('hear').click(),['sound-M']);
+ await expect(()=>$('targets').children[0].click(),['sound-M']);
+ await expect(()=>$('targets').children[1].click(),['sound-A']);
+ await expect(()=>$('hear').click(),['sound-M']);
+ for(let i=0;i<7;i++){
+  set('level',String(i));
+  for(let tile of $('targets').children)await expect(()=>tile.click(),['sound-'+tile.dataset.letter]);
+ }
+ assert.equal(calls,30);
+ set('level','0');mode='reject';await expect(()=>$('hear').click(),['sound-M']);
+ mode='stall';played.length=0;$('hear').click();
+ await new Promise(resolve=>setTimeout(resolve,1300));
+ assert.deepEqual(played,['sound-M']);
+ played.length=0;$('hear').click();mode='play';$('targets').children[1].click();
+ await new Promise(resolve=>setTimeout(resolve,1300));
+ assert.deepEqual(played,['sound-A']);
+ console.log('PASS: quiet M/A, all 26 direct, blocked and stalled native media fallback, interrupted tap');
+ set('quiet',false);set('blend',true);set('cSound','hard-c');
+ for(const [i,word] of ['mat','cat','sun','dog','map','stop'].entries()){
+  showLearn('write',i);
+  for(let n=0;n<word.length;n++){
+   const c=word[n];
+   await expect(()=>tap(c.toUpperCase(),'choices'),[n===word.length-1?'blend-'+word:c==='c'?'hard-c':'unit-'+(word==='dog'&&c==='o'?'aw':c)]);
+  }
+  assert.equal($('matched').hidden,false);
+ }
+ $('spell').click();
+ const typeWord=w=>{states.spell.text='';for(let c of w)keydown(c)};
+ const words=Object.keys(CLIPS).filter(k=>k.startsWith('blend-'));
+ assert.equal(words.length,133);
+ for(let key of words){
+  played.length=0;typeWord(key.slice(6));await wait();assert.equal(played.at(-1),key)
+ }
+ await expect(()=>typeWord('cat'),['hard-c','unit-a','blend-cat']);
+ await expect(()=>keydown('s'),['S']);
+ set('quiet',true);await expect(()=>typeWord('cat'));set('quiet',false);
+ set('blend',false);await expect(()=>typeWord('cat'),['hard-c','A','T']);
+ set('blend',true);mode='reject';await expect(()=>typeWord('cat'),['blend-cat']);
+ mode='stall';typeWord('cat');assert.equal($('speak')['aria-label'],'Stop blending');$('speak').click();assert.equal($('speak')['aria-label'],undefined);
+ await new Promise(r=>setTimeout(r,1250));assert.deepEqual(played,['blend-cat']);
+ console.log('PASS 133 blends, 6 lessons, quiet, disable, stop, fast taps and fallback');
+ console.log('PASS – touch, case, keyboard, Speak, punctuation, local voice, bundled audio, quiet, settings, practice');
+})().catch(e=>{console.error(e);process.exitCode=1});

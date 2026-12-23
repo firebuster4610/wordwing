@@ -1,0 +1,260 @@
+#desk{width:min(91vw,1150px);min-width:0}
+main{width:100%;grid-template-columns:minmax(0,1fr);min-width:0}
+main>header{grid-row:1}
+#strip,#soundPrompt{grid-row:2}
+#spelling,#talk,#learn{grid-row:3;min-width:0;min-height:0}
+.tools #watch{aspect-ratio:auto;border-radius:80px;height:clamp(50px,6.4vmin,61px);width:auto;font-size:1.07rem;padding:0 17px;color:#194f98}
+#watch[aria-expanded=true]{color:white;background:var(--blue)}
+#talk,#learn{display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--gap)}
+.modes{display:flex;gap:5px;justify-self:center;padding:4px;border-radius:24px;background:#edf6ff;max-width:100%;align-items:center}
+.modes button{border-radius:20px;height:44px;line-height:1.05;min-width:70px;flex:auto;padding:0 22px;color:#375778;font-size:1.03rem}
+.modes [aria-pressed=true]{background:#235dbd;color:white}
+#phrases .cardName{max-width:100%;overflow-wrap:anywhere}
+#phrases.photoGrid{grid-auto-rows:clamp(116px,19vh,178px);grid-template-rows:none;grid-template-columns:repeat(auto-fill,minmax(min(165px,45%),1fr));overflow-y:auto;padding:2px 4px 8px}
+#phrases.photoGrid button{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:6px;padding:8px 5px;justify-content:stretch;min-height:0;font-size:1.15rem}
+#phrases.photoGrid img{object-fit:contain;width:100%;height:100%;border-radius:12px}
+#phrases.photoGrid .cardName{font-size:1.05rem}
+#soundPrompt{background:white;border-radius:calc(var(--rad) + 4px);display:flex;align-items:center;padding:clamp(9px,1.8vmin,19px);gap:16px;box-shadow:0 4px #bad4ef}
+#hear{height:95%;font-size:clamp(1.2rem,2.4vmin,1.65rem);white-space:nowrap;padding:8px 23px;margin-bottom:3px}
+#cue{flex:auto;line-height:1.1;font-size:clamp(1.45rem,4.1vmin,2.5rem);text-align:center}
+#listening{font-size:1rem;color:#754314;padding:8px 12px;background:#fff1d3;border-radius:14px;min-height:44px;max-width:136px}
+#sounds{display:grid;grid-template-rows:minmax(0,1fr) clamp(60px,10vh,100px);gap:var(--gap)}
+#targets,#soundActions{display:grid;gap:var(--gap);grid-template-columns:repeat(var(--cols,2),minmax(0,1fr))}
+#targets button{font-size:clamp(3.4rem,11vmin,7rem)}
+#targets button.found{--fill:#d2faec;--edge:#69bba5;color:#106954;border:3px solid #53b095}
+#targets button.hinted{--fill:#fff4ca;--edge:#d8a956;border:3px solid #efa835;color:#75490e}
+#hint{--fill:#e6efff;--edge:#a6c5ed;color:#255084}
+#advance{--fill:#d0f6ed;--edge:#88ccbe;color:#155556}
+#paper.match,#matched{color:#147157}
+#matched:not([hidden])+#caret{display:none}
+#choices{min-height:0}
+#choices.many button{font-size:clamp(2rem,6vmin,4rem)}
+#picture img{object-fit:contain;width:clamp(56px,11vmin,130px);height:clamp(55px,10vmin,120px);border-radius:14px}
+#model.longWord{flex-direction:column;gap:4px;font-size:clamp(1.25rem,3.6vmin,2.35rem);letter-spacing:.025em;max-width:100%}
+#lesson{min-width:0;min-height:0}
+.emptyInfo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;background:#ffffffdb;border-radius:20px;padding:18px;color:#32577c;font-size:1.1rem}
+#phrases .emptyInfo{grid-column:1/-1;grid-row:span 2}
+button:disabled, .dim{opacity:.58;cursor:default}
+dialog,#options{color:var(--ink);background:#fff;border:0;border-radius:24px;padding:22px;width:min(94vw,570px);max-height:90vh;max-height:90dvh;overscroll-behavior:contain;box-shadow:0 15px 75px #23447147}
+dialog::backdrop{background:#10295766;backdrop-filter:blur(4px)}
+#watchMenu{width:min(94vw,510px)}
+dialog h3{margin:18px 0 8px;font-size:1.18rem}
+#watchMenu .dialogbar{padding:0}
+#watchMenu p,dialog small,#options p,.caption,#watchHint{font:400 1rem/1.42 system-ui,sans-serif;color:#405773}
+#watchMenu small,.cardText small,.tapRow small{display:block;font-size:.9rem;margin-top:2px}
+#options .caption{font-size:.91rem;margin:.35em 0 .8em}
+#optionTabs{justify-self:stretch;width:100%;margin-bottom:12px}
+#optionTabs button{flex:1}
+#options .row{font-size:1.05rem;min-height:53px}
+#options select{font-size:1rem}
+#options .primary{width:100%}
+#options .panelActions{display:flex;justify-content:space-between}
+.dismiss,.subtle,.danger,#cancelEdit,#removeMovie{background:#e6f0fe;color:#204f91;padding:10px 14px;min-height:44px;border-radius:13px;font-size:1rem}
+.dismiss{border-radius:50%;width:44px;padding:0}
+.danger{color:#963742;background:#ffe7e7}
+#confirmBox{width:min(91vw,410px)}
+#confirmBox h3{margin:0 0 20px;overflow-wrap:anywhere}
+.watchChoice{width:100%;padding:14px;margin:4px 0;justify-content:flex-start;text-align:left;background:#eef6ff;border:1px solid #cfe4fe;gap:14px;border-radius:16px}
+.watchChoice>svg{width:30px;height:30px;color:#2365c6}
+.watchChoice>span{font-size:1.09rem}
+#shorts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 10px}
+.lessonChoice{padding:9px;background:#eff7fe;flex-direction:column;font-size:1.32rem;border-radius:14px;gap:5px}
+.lessonChoice svg{width:54px;height:54px}
+#watchMenu summary{font-size:1rem}
+#cardList .savedCard,.tapRow,#historyActions,.photoPicker{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:7px 0;padding:8px 0}
+.savedCard,.tapRow{border-bottom:1px solid #d8e2f1}
+.cardText{flex:1;overflow-wrap:anywhere}
+#photoForm label{display:block;margin:14px 0 0}
+#photoForm input[type=text]{border:1px solid #acc4df;border-radius:12px;width:100%;padding:11px;font:400 1rem system-ui;color:var(--ink);display:block;margin:6px 0}
+#thumb,.savedCard img{width:65px;height:65px;object-fit:contain;border-radius:10px}
+.photoPicker{justify-content:flex-start;gap:16px}
+#photoForm .primary{margin:0 0 6px}
+#photoMessage,#saveStatus{color:#195dac!important}
+#options #photoMessage:empty{margin:0}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.metric{background:#edf6ff;border-radius:13px;padding:12px 7px;text-align:center}
+.metric span,.metric b{display:block;font-size:.95rem}
+.metric b{font-size:1.07rem;margin-top:5px}
+.byday{border-collapse:collapse;width:100%;font-size:.98rem;text-align:left}
+.byday th,.byday td{padding:7px 3px;border-bottom:1px solid #d7e7fa}
+.byday th{color:#2b5682}
+.tapList{max-height:280px;overflow:auto;border-block:1px solid #dce9f9}
+.tapRow{font-size:1rem}
+.tapRow select{max-width:52%}
+#desk.docked{display:grid;grid-template-columns:minmax(0,1.78fr) minmax(0,1fr);gap:18px;align-items:start;width:min(96vw,1450px)}
+.docked main{height:clamp(480px,94dvh,990px);gap:14px;grid-template-rows:auto clamp(86px,14dvh,126px) minmax(0,1fr)}
+.docked #cinema{display:grid;gap:12px;min-width:0;grid-template-columns:minmax(0,1fr)}
+#screen{width:100%;background:#102952;aspect-ratio:16/9;border-radius:20px;overflow:hidden;display:flex;box-shadow:0 4px 0 #aac7eb}
+#screen video{display:block;width:100%;height:100%;object-fit:contain;min-width:0;background:#132a51}
+#cinemaControls{padding:18px;background:#ffffffeb;border-radius:18px;box-shadow:0 3px 0 #b7d3ee}
+#videoName{font-size:1.29rem}
+#actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#actions button{flex:auto;padding:8px 12px;min-height:47px;font-size:1.025rem;border-radius:14px;box-shadow:none}
+#watchHint{font-size:.98rem}
+#removeMovie{width:100%;background:#eef3fb}
+.floatMode #screen{aspect-ratio:1.50;background:#ffffff73;border:2px dashed #7daaeb;box-shadow:none}
+#floating{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;width:100%;gap:6px;color:#426183}
+#floating b{font-size:1.25rem}
+#pipIcon svg{width:42px;height:42px}
+.docked nav{position:static;transform:none}
+.docked header{flex-wrap:wrap;row-gap:10px}
+.docked nav{order:3;width:100%}
+.docked nav button{flex:1 1 auto;font-size:1rem;min-height:44px;padding:0 10px}
+.docked .tools button{height:46px;width:46px}
+.docked .tools #watch{width:auto}
+.docked h1{font-size:1.5rem}
+.docked #speak{font-size:1.2rem;width:126px}
+.docked #strip{padding:12px}
+.docked #prompt{font-size:1.27rem}
+.docked .edits button,.docked #practiceEdits button,.docked .example button{font-size:1.1rem}
+.docked #phrases:not(.photoGrid) button{font-size:clamp(1rem,2.5vmin,1.4rem);gap:3px;padding:5px}
+.docked #phrases svg{max-height:56%;width:clamp(40px,6.8vmin,80px)}
+.docked #model{font-size:clamp(1.8rem,3.5vw,3rem);gap:7px}
+.docked #model.longWord{font-size:1.55rem}
+.docked #picture svg{width:clamp(55px,9vmin,95px)}
+.docked .key{border-radius:18px}
+@media(max-width:1100px){
+ nav{position:static;transform:none}
+ #desk{width:95vw}
+ nav button{padding-inline:13px}
+ .tools #watch{padding:0 13px;font-size:1rem;height:46px}
+ .tools{gap:8px}
+ h1{font-size:1.5rem}
+ .docked .edits button,.docked #practiceEdits button,.docked .example button{flex-direction:column;gap:3px;font-size:1rem}
+ .docked #targets button{font-size:clamp(2.8rem,6vw,4.5rem)}
+}
+@media(max-width:920px){
+ header:not(.docked header) nav button{padding-inline:10px}
+ h1{font-size:1.3rem}
+ nav{gap:0}
+ .tools #watch{padding-inline:11px}
+ .docked .modes button{padding-inline:10px}
+ .docked #cue{font-size:1.32rem}
+ .docked #hear{font-size:1rem;padding:8px}
+ .docked #listening{font-size:.9rem;padding-inline:6px;max-width:110px}
+ .docked #keys button{font-size:2rem}
+ .docked #spelling{gap:9px}
+ .docked #keys,.docked .edits{gap:8px}
+ .docked #picture svg{width:56px}
+ .docked #model{font-size:1.6rem}
+ .docked #model.longWord{font-size:1.23rem}
+}
+@media(max-width:820px){
+ header nav svg{display:none}
+ header nav button{font-size:1rem}
+}
+@media(orientation:portrait),(max-width:740px){
+ #desk.docked{display:flex;flex-direction:column-reverse;align-items:stretch;gap:14px;width:95vw;padding:12px 0;min-height:98dvh;justify-content:flex-end}
+ .docked #cinema{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:stretch;gap:10px}
+ .docked.floatMode #cinema{grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)}
+ .floatMode #screen{order:2;aspect-ratio:1.8}
+ #cinemaControls{padding:10px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+ #actions{margin:0}
+ #watchHint{margin:0;font-size:.9rem}
+ #videoName{font-size:1.04rem}
+ .docked main{height:max(515px,calc(94dvh - 33vw));min-width:0;grid-template-rows:auto clamp(75px,10dvh,114px) minmax(0,1fr);gap:12px}
+ .docked #lesson{grid-template-rows:minmax(77px,1fr) 1.2fr 64px}
+ .docked #sounds,.docked #spelling{grid-template-rows:minmax(0,1fr) 65px}
+ .docked #choices button{font-size:clamp(2rem,7vmin,4rem)}
+ .docked #choices.many button{font-size:2rem}
+}
+@media(max-width:740px){
+ #desk{width:95vw}
+ h1{font-size:1.42rem}
+ .tools #watch{height:44px}
+ header nav button{font-size:.96rem;padding:0 8px}
+ header nav svg{display:block}
+ .tools button{width:44px}
+ .modes{width:100%;gap:2px}
+ .modes button{padding:0 8px;font-size:1rem}
+ #targets button{font-size:clamp(2.1rem,8vw,3.5rem)}
+ #soundPrompt{gap:8px}
+ #hear{font-size:1.02rem;padding:7px 11px}
+ #cue{font-size:1.25rem}
+ #listening{font-size:.9rem;padding:6px;max-width:98px}
+ #sounds{grid-template-rows:1fr 62px}
+ #talk #phrases:not(.photoGrid) button{font-size:1rem;gap:2px;padding:4px}
+ #talk #phrases svg{max-height:55%}
+ #lesson{grid-template-rows:minmax(94px,1fr) 1.3fr 61px}
+ #model.longWord{font-size:1.22rem}
+ #options,#watchMenu{padding:16px}
+ #options .row{gap:6px}
+ .metric{padding:8px 4px}
+ .metric span,.metric b,.byday{font-size:.86rem}
+ #photoPanel .savedCard{display:grid;grid-template-columns:60px auto auto;gap:3px 10px}
+ .cardText{grid-column:span 2}
+ #photoPanel .savedCard .subtle{grid-column:2}
+ #watchHint{display:none}
+ #screen{align-self:start;border-radius:14px}
+ #cinemaControls{padding:7px}
+ .docked #cinema{grid-template-columns:minmax(0,1fr) 117px;gap:6px}
+ .docked.floatMode #cinema{grid-template-columns:113px minmax(0,1fr)}
+ #videoName{display:none}
+ #actions{gap:6px}
+ #actions button,#removeMovie{font-size:.93rem;min-height:44px;padding:5px 6px}
+ #actions #tryIt{display:none}
+ #removeMovie svg{display:none}
+ #floating b{font-size:.95rem}
+ #floating span{font-size:.8rem}
+ #pipIcon svg{width:28px;height:28px}
+ .docked main{height:max(510px,calc(94dvh - 160px))}
+ .docked h1{font-size:1.35rem}
+ .docked .key{border-radius:12px}
+ .docked #speak{width:86px;font-size:1rem}
+ .docked #prompt{font-size:1rem}
+ .docked #keys button{font-size:1.55rem}
+ .docked #choices.many button{font-size:1.5rem}
+ .docked #model.longWord{font-size:1.15rem}
+ .docked #targets button{font-size:2rem}
+}
+@media(max-width:525px){
+ h1 img{width:1.65em}
+ .tools{gap:6px}
+ .tools #watch{padding:0 11px;gap:6px}
+ #talk.modes{width:100%}
+ #talk .modes button,#learn .modes button{font-size:.94rem;padding:0 5px}
+ #soundPrompt{display:grid;grid-template-columns:minmax(107px,auto) 1fr;gap:4px 6px}
+ #hear{padding:5px 8px;white-space:normal;grid-row:1/3}
+ #listening{max-width:none;min-height:37px;line-height:1}
+ #cue{font-size:1.06rem}
+ #cue:only-child{align-self:center}
+ #soundPrompt:not(:has(#listening:not([hidden]))) #cue{grid-row:1/3}
+ #targets[style*="--cols: 5"],#targets[style*="--cols: 4"]{grid-template-columns:repeat(3,1fr)}
+ #targets[style*="--cols: 4"]{grid-template-columns:repeat(2,1fr)}
+ #spelling,#talk,#learn{gap:10px}
+ .docked #keys{gap:7px}
+ #choices.many button{font-size:1.7rem}
+ #phrases.photoGrid{grid-template-columns:1fr 1fr}
+ #desk.docked nav button{padding-inline:6px;font-size:.92rem}
+}
+@media(max-width:385px){
+ h1,.docked h1{font-size:1.18rem}
+ h1 img{width:1.5em}
+ .tools #watch{font-size:.96rem;padding:0 8px}
+ .tools #watch svg,header nav svg{display:none}
+ nav button{padding-inline:6px}
+ .docked .tools button{height:44px;width:44px}
+ #desk header{gap:8px}
+ #optionTabs button{padding:0 3px}
+ #talk #phrases:not(.photoGrid) button{font-size:.9rem}
+ .modes button{min-width:54px}
+}
+@media(max-height:640px) and (orientation:landscape) and (min-width:741px){
+ #desk header{gap:5px;flex-wrap:nowrap}
+ #desk h1{font-size:1.1rem}
+ .docked h1 span{display:none}
+ .docked header nav{order:0;width:auto}
+ .docked header nav svg{display:none}
+ .docked nav button{font-size:.9rem;padding-inline:8px}
+ .docked .tools #watch{font-size:0;padding:8px;width:44px}
+ .docked .tools #watch svg{width:23px;height:23px}
+ #desk main{grid-template-rows:auto 70px minmax(0,1fr);gap:10px}
+ #desk #sounds,#desk #spelling{grid-template-rows:minmax(0,1fr) 51px}
+ #desk #lesson{grid-template-rows:minmax(65px,1fr) 1fr 50px}
+ #desk #choices button{font-size:2rem}
+ #desk #phrases:not(.photoGrid) button{gap:4px;font-size:.98rem}
+ #desk #model.longWord{flex-direction:row}
+ #desk .modes button{font-size:.97rem;height:43px}
+ #desk .example button{font-size:1rem;min-height:44px}
+ #desk .edits button,#desk #practiceEdits button{flex-direction:row;gap:4px}
+}

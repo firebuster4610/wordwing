@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e1f4ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wordwing">
+<meta name="description" content="Spell out a message, speak a quick phrase or practice familiar words.">
+<title>Wordwing · Spell and speak</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="icon" href="./bird.svg">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./family.css">
+<script defer src="./voice.js"></script>
+<script defer src="./phonics.js"></script>
+<script defer src="./c-sounds.js"></script>
+<script defer src="./blends.js"></script>
+<script defer src="./speech.js?v=5"></script>
+<script defer src="./art.js"></script>
+<script defer src="./app.js?v=5"></script>
+<script defer src="./family.js?v=5"></script>
+<script defer src="../install.js"></script>
+</head>
+<body>
+<div class="land" aria-hidden="true"></div>
+<div id="desk"><main>
+<header>
+ <h1><img src="./bird.svg" alt=""><span>Word<span>wing</span></span></h1>
+ <nav aria-label="Choose a board">
+  <button id="spell" data-icon="keys" aria-pressed="true">Spell</button>
+  <button id="quick" data-icon="chat" aria-pressed="false">Quick words</button>
+  <button id="practice" data-icon="book" aria-pressed="false">Practice</button>
+ </nav>
+ <div class="tools">
+  <button id="watch" data-icon="video" aria-haspopup="dialog">Watch</button>
+  <button id="case" title="Switch letter case" aria-label="Use lowercase letters" aria-pressed="false">Aa</button>
+  <button id="settings" data-icon="gear" title="Settings" aria-label="Settings" aria-haspopup="dialog"></button>
+ </div>
+</header>
+<section id="strip" aria-label="Message">
+ <div id="paper" tabindex="0" aria-label="Your message" role="region"><div id="line"><span id="draft"></span><span id="matched" hidden aria-label="Word matched"> ✓</span><span id="caret" aria-hidden="true"></span><span id="prompt">Tap a letter to start</span></div></div>
+ <button class="primary" id="speak" data-icon="sound">Speak</button>
+</section>
+<section id="spelling" aria-label="Spelling board">
+ <div id="keys" role="group" aria-label="Letters"></div>
+ <div class="edits">
+  <button class="key numbers" id="toggle" aria-label="Numbers and symbols">123</button>
+  <button class="key space" id="space" data-icon="space">Space</button>
+  <button class="key delete" id="del" data-icon="del">Delete</button>
+  <button class="key clear" id="clear" data-icon="clear">Clear</button>
+ </div>
+</section>
+<section id="talk" hidden aria-label="Picture boards">
+ <div class="modes"><button id="daily" aria-pressed="true">Everyday</button><button id="movies" aria-pressed="false">Movie words</button><button id="photos" aria-pressed="false">My photos</button></div>
+ <div id="phrases" aria-label="Choose a message"></div>
+</section>
+<section id="learn" hidden aria-label="Practice">
+ <div class="modes"><button id="find" aria-pressed="true">Sounds</button><button id="write" aria-pressed="false">Words</button><button id="myWords" aria-pressed="false">My words</button></div>
+ <div id="sounds">
+  <div id="targets"></div>
+  <div id="soundActions">
+   <button class="key" id="hint" data-icon="show">Show me</button>
+   <button class="key" data-icon="shuffle" id="advance">Next</button>
+  </div>
+ </div>
+ <div id="lesson" hidden>
+ <div class="example">
+  <button class="key" id="listen" data-icon="sound">Listen</button>
+  <div id="model"><div id="picture" aria-hidden="true"></div><span id="target"></span></div>
+  <button class="key" id="next" data-icon="shuffle">New word</button>
+ </div>
+ <div id="choices"></div>
+ <div id="practiceEdits">
+  <button class="key" id="example" data-icon="hide">Hide word</button>
+  <button class="key delete" id="remove" data-icon="del">Delete</button>
+  <button class="key clear" id="again" data-icon="clear">Clear</button>
+ </div>
+</div>
+ <div id="noWords" class="emptyInfo" hidden>Choose a photo with a 2–8 letter label in Settings to practice your own words.</div>
+</section>
+<div id="soundPrompt" hidden>
+ <button class="primary" id="hear" data-icon="sound">Hear sound</button>
+ <span role="status" id="cue">Listen or explore</span>
+ <button id="listening" hidden>Saving taps · Stop</button>
+</div>
+</main>
+<aside id="cinema" aria-label="Video space" hidden>
+ <div id="screen">
+  <video id="player" controls playsinline preload="metadata" hidden></video>
+  <div id="floating" hidden><div id="pipIcon"></div><b>Room for your video</b><span>Move the floating player here.</span></div>
+ </div>
+ <div id="cinemaControls">
+  <strong id="videoName"></strong>
+  <div id="actions">
+   <button id="toggleMovie" class="primary">Play</button><button id="replay" class="subtle">Again</button>
+   <button id="tryIt" class="subtle">Try the word</button>
+  </div>
+  <p id="watchHint"></p>
+  <button id="removeMovie" data-icon="x">Close video</button>
+ </div>
+</aside>
+</div>
+<dialog id="watchMenu" aria-labelledby="watchTitle">
+ <div class="dialogbar"><h2 id="watchTitle">Watch together</h2><button class="dismiss" aria-label="Close watch menu" data-icon="x"></button></div>
+ <p>Movie words speak requests and comments. Use the remote or the streaming app to control the show.</p>
+ <button class="watchChoice" id="theater" data-icon="tv"><span>Movie words <small>TV, another device or two iPad windows</small></span></button>
+ <button class="watchChoice" id="pip" data-icon="pip"><span>Room for Picture in Picture <small>Leave space for a floating video window</small></span></button>
+ <button class="watchChoice" id="pickVideo" data-icon="video"><span>Choose a video on this device <small>Play a family clip here without uploading it</small></span></button>
+ <input hidden type="file" id="videoFile" accept="video/*">
+ <h3>Play a short lesson</h3>
+ <div id="shorts"></div>
+ <details><summary>Using a streaming app on iPad</summary>
+ <p>For Netflix, Disney+, Prime Video or YouTube Kids, leave the show in its own app. Try a TV and this board, or put both apps side by side if supported.</p>
+ <p>For a floating show, choose Room for Picture in Picture. Start playback in the other app, use its Picture in Picture button if available, then come back here. Drag the mini player over the reserved space. Support varies by plan, app and title.</p>
+ <p>If speaking interrupts a show, use a separate TV or switch off automatic speech in Settings. You can always tap Speak.</p>
+ </details>
+</dialog>
+<dialog aria-labelledby="dialogTitle" id="options">
+ <div class="dialogbar"><h2 id="dialogTitle">Settings</h2><button id="close" data-icon="x" aria-label="Close settings"></button></div>
+ <div class="modes" id="optionTabs"><button id="boardTab" aria-pressed="true">Board</button><button id="photoTab" aria-pressed="false">Photos</button><button id="historyTab" aria-pressed="false">Progress</button></div>
+ <div id="boardPanel">
+<p class="caption" role="status" id="offline">Checking offline availability…</p><a href="../" target="_blank" rel="noopener">Installation guide and community</a>
+ <label class="row" for="start">Open on<select id="start"><option value="spell">Spell</option><option value="daily">Everyday</option><option value="movies">Movie words</option><option value="photos">My photos</option><option value="find">Sounds</option><option value="write">Words</option></select></label>
+ <label class="row" for="quiet">Quiet exploration<input id="quiet" type="checkbox" role="switch"></label>
+ <p class="caption">Mutes automatic typing and picture speech. Practice sound tiles, Hear sound, Speak and Listen still play.</p>
+ <label class="row" for="echo">Speak keys as I type<input id="echo" type="checkbox" role="switch" checked></label>
+ <label class="row" for="blend">Blend words automatically<input id="blend" type="checkbox" role="switch" checked></label>
+ <p class="caption">In Spell and Words, try cat, mat or sun. Hear each sound, then the sounds together and the whole word. Includes 133 short words. Keep Speak keys as I type on. Quiet exploration pauses blending.</p>
+ <label class="row" for="cSound">C in Spell<select id="cSound"><option value="hard-c">/k/ as in cat</option><option value="soft-c">/s/ as in city</option><option value="C">Name (see)</option></select></label>
+ <label class="row" for="auto">Speak after punctuation<input id="auto" type="checkbox" role="switch"></label>
+ <label class="row" for="plain">Plain background<input id="plain" type="checkbox" role="switch"></label>
+ <label class="row" for="awake">Keep awake this session<input id="awake" type="checkbox" role="switch"></label>
+ <p id="wakeNote" class="caption" role="status">Optional while Wordwing is visible. Your device can still lock.</p>
+ <label class="row" for="rate">Speech speed<select id="rate"><option value="0.75">Slow</option><option value="0.95" selected>Regular</option><option value="1.1">Faster</option></select></label>
+ <label class="row" for="voice">Voice<select id="voice"><option value="">Automatic</option></select></label>
+ <button class="primary" id="test" data-icon="sound">Test voice</button>
+ <p id="audioNote" role="status"></p>
+ <h3>Sound practice</h3>
+ <label class="row" for="level">Letter group<select id="level"></select></label>
+ <label class="row" for="grow">Introduce new letters<input id="grow" type="checkbox" role="switch"></label>
+ <p class="caption">Start with two letters. After two first-try matches for each without Show me, Next adds another letter or moves to the next group. Practice starts fresh on reload.</p>
+ <details><summary>Using Wordwing</summary>
+ <p><b>Spell</b> plays the first sound of “cat” for C and c. Choose the sound in “city” or the letter name under C in Spell. With blending on, short word beginnings use letter sounds. Other keys say their names. Tap Speak with just C to repeat it, or finish a word and tap Speak to hear the whole word. Tap Stop to interrupt. With automatic speech on, a period, question mark or exclamation point reads the last sentence. A physical keyboard also works. Use Enter to speak and Escape to stop. Tap Aa to change case.</p>
+ <p><b>Quick words</b> speaks a phrase with one tap. Your draft stays on the Spell board.</p>
+ <p><b>Practice</b> has its own space. Sounds plays one example per letter. Q is paired with U, and X is heard at the end of box. Model sounds yourself too. Words lets you build a word. Invite the learner to try or just watch. Listen plays the example. Speak reads what they typed. Hide word removes the written example.</p>
+ <p>Leave the tablet still and let the learner make their own selections. Accept gestures, signs or their usual communication system at any time. There are no timers and nothing has to be earned.</p>
+ <p>Settings, optional photo cards and saved practice observations stay in this browser. Anyone using this browser profile can see them. Clearing its data may erase them. Messages clear on reload. This board uses bundled audio and local English voices when available. If the device has no local voice, unfamiliar words are read letter by letter.</p>
+ </details>
+ </div>
+ <div id="photoPanel" hidden>
+  <h3>Make a photo card</h3>
+  <p>Use a familiar face, favorite food, toy or place. Choose a photo you have permission to use.</p>
+  <form id="photoForm">
+   <div class="photoPicker"><img hidden id="thumb" alt="Selected photo"><button type="button" id="fileBtn" class="subtle" data-icon="photo">Choose photo</button></div>
+   <input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden>
+   <label>Card label<input type="text" id="cardLabel" maxlength="22" placeholder="Ball" autocomplete="off" required></label>
+   <label>What to say <small>(optional)</small><input type="text" id="cardPhrase" maxlength="85" placeholder="I want my ball" autocomplete="off"></label>
+   <p class="caption">Labels with 2–8 English letters also appear under Practice in My words.</p>
+   <button class="primary" id="saveCard">Save photo card</button>
+   <button type="button" id="cancelEdit" hidden>Cancel edit</button>
+  </form>
+  <p id="photoMessage" role="status"></p>
+  <div id="cardList"></div>
+  <p>Pictures and labels stay in this browser on this device. They are visible to anyone using this browser profile. Keep the original photos.</p>
+ </div>
+ <div id="historyPanel" hidden>
+  <h3>Sound observations</h3>
+  <p>Leave saving off for private play. To observe together, explain it first and start a session. A visible button stops saving. Leaving Sounds also ends the session.</p>
+  <button id="record" class="primary">Start saving practice taps</button>
+  <p id="saveStatus" role="status"></p>
+  <p class="caption">Each round saves only the first letter tapped after Hear sound or Show me. Skips, retries, typed messages, videos and photos are never logged here. Show me trials stay separate.</p>
+  <div id="progress"></div>
+  <p>Mark a response independent only if you saw it without guidance or an answer cue. A match can be a guess. These observations cannot measure understanding or intelligence.</p>
+  <div id="historyActions"><button class="subtle" id="exportCSV">Export CSV</button><button id="eraseLog" class="danger">Clear history</button></div>
+  <p class="caption">The latest 500 observations stay in this browser. Clearing its data can erase these records.</p>
+ </div>
+ <button id="done" class="primary">Done</button>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<dialog id="confirmBox" aria-labelledby="confirmText"><h3 id="confirmText"></h3><div class="dialogbar"><button class="subtle" id="cancelDelete">Cancel</button><button class="danger" id="doDelete">Remove</button></div></dialog>
+</body></html>
