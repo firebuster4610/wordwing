@@ -74,7 +74,7 @@ struct Root:View{
             VStack{
                 Poster(movie:m,at:s?.start ?? 0)
                 Text(s.flatMap{$0.label.isEmpty ? nil:$0.label} ?? m.title).font(.title2.bold()).lineLimit(1)
-                if let s{Label(clock(s.start)+" – "+clock(s.end),systemImage:"repeat").font(.headline)}
+                if let s{Label(videoClock(s.start)+" – "+videoClock(s.end),systemImage:"repeat").font(.headline)}
             }.padding(10).background(.white,in:RoundedRectangle(cornerRadius:22)).foregroundStyle(Color(red:0.09,green:0.2,blue:0.4)).shadow(color:.blue.opacity(0.12),radius:5,y:4)
         }.buttonStyle(.plain)
     }
@@ -93,7 +93,7 @@ struct Setup:View{
         NavigationStack{
             Form{
                 Section("Learning"){
-                    Toggle("Learn from rewinds",isOn:$library.data.enabled).onChange(of:library.data.enabled){_,_ in library.save()}
+                    Toggle("Learn from rewinds",isOn:$library.data.enabled).onChange(of:library.data.enabled){_,_ in _ = library.save()}
                     Text("Three intentional returns to the same spot after watching again create a tile. Loops never count. Only this native Watch player learns. Counts, scene times and word choices stay here. Turning this off hides favorites and pauses learning.")
                     Button("Clear learned scenes and choices",role:.destructive){clear=true}
                 }
@@ -107,15 +107,8 @@ struct Setup:View{
                 }
                 if !library.problem.isEmpty{Text(library.problem).foregroundStyle(.red)}
                 Section("Favorite scenes"){
-                    ForEach($library.data.learning.scenes){$s in
-                        if s.returns>=3{
-                            VStack(alignment:.leading){
-                                Text((library.data.movies.first{$0.id==s.movie}?.title ?? "")+" · "+clock(s.start)+" – "+clock(s.end))
-                                TextField("Scene name",text:$s.label)
-                                TextField("Scene words, separated by commas",text:$s.tags)
-                                Toggle("Hide this scene",isOn:$s.blocked)
-                            }
-                        }
+                    ForEach($library.data.learning.scenes){ binding in
+                        SceneEditor(entry:binding)
                     }
                 }
                 Section("Videos"){
@@ -126,7 +119,7 @@ struct Setup:View{
             }
             .navigationTitle("Set up Wordwing")
             .toolbar{Button("Done"){dismiss()}.disabled(library.copying)}
-            .onDisappear{library.save()}
+            .onDisappear{_ = library.save()}
             .interactiveDismissDisabled(library.copying)
             .fileImporter(isPresented:$files,allowedContentTypes:[.movie]){result in
                 switch result{
@@ -139,6 +132,27 @@ struct Setup:View{
             }
             .confirmationDialog("Remove this video and its scenes from Wordwing?",isPresented:Binding(get:{removing != nil},set:{if !$0{removing=nil}}),titleVisibility:.visible,presenting:removing){m in
                 Button("Remove",role:.destructive){library.remove(m)}
+            }
+        }
+    }
+}
+
+struct SceneEditor:View {
+    @Binding var entry:Scene
+    @EnvironmentObject var library:Library
+    private var heading:String {
+        let movieID=entry.movie
+        let name=library.data.movies.first(where:{ m in m.id == movieID })?.title ?? "My video"
+        let interval=videoClock(entry.start)+" – "+videoClock(entry.end)
+        return name+" · "+interval
+    }
+    var body:some View {
+        if entry.returns>=3{
+            VStack(alignment:.leading){
+                Text(heading)
+                TextField("Scene name",text:$entry.label)
+                TextField("Scene words, separated by commas",text:$entry.tags)
+                Toggle("Hide this scene",isOn:$entry.blocked)
             }
         }
     }

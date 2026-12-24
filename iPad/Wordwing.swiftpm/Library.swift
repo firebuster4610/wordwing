@@ -85,7 +85,7 @@ final class Library: ObservableObject {
         }
     }
 }
-func clock(_ seconds:Double)->String {
+func videoClock(_ seconds:Double)->String {
     let n=seconds.isFinite ? Int(max(0,seconds)):0
     return String(format:"%d:%02d",n/60,n%60)
 }

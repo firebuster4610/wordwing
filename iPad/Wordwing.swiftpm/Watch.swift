@@ -120,12 +120,12 @@ struct Watch:View {
                 }}
             }
             HStack{
-                Text(clock(time)).monospacedDigit()
+                Text(videoClock(time)).monospacedDigit()
                 Slider(value:$time,in:0...max(duration,0.01),onEditingChanged:{down in
                     if down{dragging=true;resumeAfterDrag=player.rate>0;dragFrom=player.currentTime().seconds;pending=nil;player.pause()}
                     else{dragging=false;seek(time,user:true,play:resumeAfterDrag,from:dragFrom)}
                 }).accessibilityLabel("Video position")
-                Text(clock(duration)).monospacedDigit()
+                Text(videoClock(duration)).monospacedDigit()
             }.disabled(duration<=0)
             ViewThatFits(in:.horizontal){
                 HStack{controls}
