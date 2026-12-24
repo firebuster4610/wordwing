@@ -10,7 +10,7 @@ struct Movie: Codable, Identifiable {
     var subject: String = ""
     var demo: Bool = false
     var url: URL? {
-        if demo {return Bundle.module.url(forResource:path,withExtension:"mp4",subdirectory:"Board/lessons")}
+        if demo {return Bundle.main.url(forResource:path,withExtension:"mp4",subdirectory:"Board/lessons")}
         if remote {return URL(string:path)}
         return Library.root.appendingPathComponent(path)
     }

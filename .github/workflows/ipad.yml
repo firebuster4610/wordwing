@@ -27,3 +27,7 @@ jobs:
           unzip -tq iPad/Wordwing-iPad.zip
           cd iPad/Wordwing.swiftpm
           xcodebuild -scheme Wordwing -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build
+          app="$RUNNER_TEMP/dd/Build/Products/Debug-iphoneos/Wordwing.app"
+          test -s "$app/Wordwing"
+          test -s "$app/Board/index.html"
+          test -s "$app/Board/lessons/cat.mp4"

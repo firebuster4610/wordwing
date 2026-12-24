@@ -25,7 +25,7 @@ struct Board:UIViewRepresentable {
         let view=WKWebView(frame:.zero,configuration:c)
         view.navigationDelegate=context.coordinator
         view.uiDelegate=context.coordinator
-        if let url=Bundle.module.url(forResource:"index",withExtension:"html",subdirectory:"Board"){
+        if let url=Bundle.main.url(forResource:"index",withExtension:"html",subdirectory:"Board"){
             view.loadFileURL(url,allowingReadAccessTo:url.deletingLastPathComponent())
         }
         return view
