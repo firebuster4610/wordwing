@@ -13,7 +13,7 @@ jobs:
           persist-credentials: false
       - run: swiftc iPad/Wordwing.swiftpm/Learning.swift iPad/Tests/main.swift -o "$RUNNER_TEMP/check" && "$RUNNER_TEMP/check"
   ipad:
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v5
@@ -24,5 +24,6 @@ jobs:
       - name: Bundle board and compile for iPad
         run: |
           python3 iPad/package.py
+          unzip -tq iPad/Wordwing-iPad.zip
           cd iPad/Wordwing.swiftpm
           xcodebuild -scheme Wordwing -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build

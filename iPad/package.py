@@ -10,3 +10,7 @@ path.write_text('\n'.join(l for l in path.read_text().splitlines() if '../manife
 with zipfile.ZipFile(root/'Wordwing-iPad.zip','w',zipfile.ZIP_DEFLATED) as z:
  for f in pkg.rglob('*'):
   if f.is_file() and not any(v.startswith('.') for v in f.relative_to(pkg).parts):z.write(f,f.relative_to(root))
+with zipfile.ZipFile(root/'Wordwing-iPad.zip') as archive:
+ assert archive.testzip() is None
+ for item in ['Package.swift','Learning.swift','Board/index.html','Board/voice.js','Board/lessons/cat.mp4','Board/watch.js']:
+  assert archive.getinfo(pkg.name+'/'+item).file_size>0
