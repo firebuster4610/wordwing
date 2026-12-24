@@ -25,11 +25,16 @@ struct Watch:View {
     let clip:Scene?
     @State private var player=AVPlayer()
     @State private var speaker=AVSpeechSynthesizer()
-    @State private var time=0.0, duration=0.0, anchor=0.0
-    @State private var loop=false, dragging=false, running=false
+    @State private var time=0.0
+    @State private var duration=0.0
+    @State private var anchor=0.0
+    @State private var loop=false
+    @State private var dragging=false
+    @State private var running=false
     @State private var error=""
     @State private var pending:Double?
-    @State private var resumeAfterDrag=false, dragFrom=0.0
+    @State private var resumeAfterDrag=false
+    @State private var dragFrom=0.0
     @State private var seeking=false
     @State private var serial=0
     @State private var expanded=false

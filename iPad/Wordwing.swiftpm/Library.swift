@@ -70,7 +70,7 @@ final class Library: ObservableObject {
                 try FileManager.default.copyItem(at:url,to:dest)
             }.value
             let asset=AVURLAsset(url:dest)
-            guard try await asset.load(.isPlayable) else {throw CocoaError(.fileReadUnsupportedScheme)}
+            guard try await asset.load(.isPlayable) else {throw CocoaError(.fileReadCorruptFile)}
             add(Movie(title:title.isEmpty ? url.deletingPathExtension().lastPathComponent:title,path:path,subject:subject))
             if !data.movies.contains(where:{$0.path==path}){try? FileManager.default.removeItem(at:dest)}
         }catch{try? FileManager.default.removeItem(at:dest);problem="Could not import. Try a compatible video in Files and check free space."}

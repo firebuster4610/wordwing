@@ -83,8 +83,11 @@ struct Root:View{
 struct Setup:View{
     @EnvironmentObject var library:Library
     @Environment(\.dismiss) var dismiss
-    @State private var title="",url="",subject=""
-    @State private var files=false,clear=false
+    @State private var title=""
+    @State private var url=""
+    @State private var subject=""
+    @State private var files=false
+    @State private var clear=false
     @State private var removing:Movie?
     var body:some View{
         NavigationStack{
