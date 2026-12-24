@@ -69,9 +69,10 @@ player.addEventListener('timeupdate',()=>{
  if(looping&&!player.paused&&stopAt!==null&&player.currentTime>=stopAt)seek(startAt);
 });
 player.addEventListener('ended',()=>{if(looping&&mediaKey){seek(startAt);player.play().catch(()=>notice('Tap Play to continue.'))}});
-function playPart(p){
+async function playPart(p){
  if(!p.media)return;
- const local=mediaFiles.get(p.media);
+ let local=mediaFiles.get(p.media);
+ if(!local&&p.kept){try{local=await storeMovie(p.media);if(local)mediaFiles.set(p.media,local)}catch{}if(!$('shelf').open)return}
  if(p.media.startsWith('file:')&&!local){
   waitingPart=p;
   $('partStatus').textContent='Select the original video for '+p.title+'.';
@@ -116,6 +117,9 @@ $('openShelf').onclick=showShelf;
 $('shelfClose').onclick=()=>$('shelf').close();
 $('addLocal').onclick=()=>{$('shelf').close();$('videoFile').click()};
 function editPart(p){
+ $('partWords').value=p.words||'';$('cueText').value=p.cues||'';
+ $('cueFields').hidden=!p.media;$('keepFields').hidden=!p.media.startsWith('file:');
+ $('keepVideo').checked=parts.some(x=>x.media===p.media&&x.kept);
  editing=p;player.pause();silence();
  $('linkFields').hidden=!!p.media;
  $('filmTitle').value=p.title;$('partName').value=p.name;$('partIcon').value=p.icon;
@@ -131,11 +135,13 @@ $('keepPart').onclick=()=>editPart({media:mediaKey,title:videoWord||mediaFiles.g
 $('addStream').onclick=()=>editPart({media:'',title:'',name:'',start:0,end:null,icon:'🎵 Song'});
 $('editClose').onclick=()=>$('partEditor').close();
 function writeParts(next){
+ const previous=parts;
  try{localStorage.setItem(partsKey,JSON.stringify(next))}catch{$('partError').textContent='Could not save. Check browser storage.';return false}
+ for(const x of previous)if(x.kept&&!next.some(y=>y.media===x.media&&y.kept))storeMovie(x.media,null).catch(()=>notice('Could not remove local copy.'));
  parts=next;drawShelf();$('partEditor').close();return true;
 }
 $('deletePart').onclick=()=>confirmRemove('Remove this saved moment?',()=>writeParts(parts.filter(p=>p.id!==editing.id)));
-$('partForm').onsubmit=e=>{
+$('partForm').onsubmit=async e=>{
  e.preventDefault();
  const p={...editing,photo:$('partPhoto').value,id:editing.id||crypto.randomUUID(),name:$('partName').value.trim(),title:$('filmTitle').value.trim(),icon:$('partIcon').value,
  start:seconds($('fromTime').value),end:$('toTime').value.trim()?seconds($('toTime').value):null,
@@ -145,10 +151,24 @@ $('partForm').onsubmit=e=>{
  if(!Number.isFinite(p.start)||p.end!==null&&(!Number.isFinite(p.end)||p.end<=p.start))return error('Check the times. End must be later than start.');
  if(p.media&&p.media===mediaKey&&Number.isFinite(player.duration)&&(p.start>=player.duration||p.end>Math.ceil(player.duration)))return error('Choose a time inside this video.');
  if(safeStream(p.service,p.link,p.start)===null)return error('Use an official HTTPS link for this service or leave the link blank. YouTube Kids needs a youtubekids.com/watch link.');
- if(writeParts(editing.id?parts.map(x=>x.id===p.id?p:x):[...parts,p])){
+ p.words=$('partWords').value.trim();p.cues=p.media?$('cueText').value.trim():'';
+ if(p.cues&&!readCues(p))return error('Use a time inside the part and a word on each line, in order. Example 0:05 bear');
+ p.kept=p.media.startsWith('file:')&&$('keepVideo').checked;
+ const fresh=p.kept&&!parts.some(x=>x.media===p.media&&x.kept);
+ if(fresh){
+  const file=mediaFiles.get(p.media);
+  if(!file)return error('First open the original video under Favorite moments, then save again.');
+  const saveButton=$('partForm').querySelector('[type=submit]');saveButton.disabled=true;
+  try{await storeMovie(p.media,file)}catch{return error('Unable to keep a copy. Check storage or uncheck Keep video.')}
+  finally{saveButton.disabled=false}
+  if(editing.media!==p.media||!$('partEditor').open){storeMovie(p.media,null).catch(()=>{});return}
+ }
+ const next=parts.map(x=>x.id===p.id?p:x.media===p.media?{...x,kept:p.kept}:x);
+ if(!p.id||!next.includes(p))next.push(p);
+ if(writeParts(next)){
   if(p.media===mediaKey&&mediaKey&&!$('shelf').open){applyPart(p);playFilm()}
   else $('partStatus').textContent='Saved on this device.';
- }
+ }else if(fresh)storeMovie(p.media,null).catch(()=>{});
 };
 
 $('myClips').onclick=()=>{$('voiceBox').close();showShelf()};

@@ -3,6 +3,8 @@ const path=process.argv[2]||'site/app',html=fs.readFileSync(path+'/index.html','
 const scripts=[...html.matchAll(/<script defer src=".\/(.*?)"/g)].filter(q=>!q[1].includes('install.js')).map(q=>fs.readFileSync(path+'/'+q[1].split('?')[0],'utf8')).join('\n');
 const callbacks={},elements={},noop=()=>{},played=[],spoken=[],storage={},reference=new Map();
 class Element{
+ load(){}
+ close(){this.open=false}
  constructor(){Object.assign(this,{style:{setProperty:noop},children:[],dataset:{},type:'',textContent:'',value:'',classList:{add:noop,remove:noop,toggle:noop}});this.parentElement=this}
  get options(){return this.children}
  pause(){}
@@ -31,8 +33,8 @@ const engine={getVoices:()=>[{lang:'en-US',voiceURI:'local',localService:true}],
 const captures=[];
 class Recognition {start(){captures.push(this)} abort(){}}
 const win={SpeechRecognition:Recognition,AudioContext,speechSynthesis:engine};
-const load=()=>new Function('window','document','navigator','localStorage','Option','SpeechSynthesisUtterance',scripts+'\nreturn {prefs,CLIPS,$,states,showLearn,speech,say,add,distance,trimSample,closest,textChoices,saveSamples,seconds,clock,safeStream,partStart};')(win,document,{}, {getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},class {constructor(t,v){this.value=v}},class {constructor(t){this.text=t}});
-const {prefs,CLIPS,$,states,showLearn,speech,say,add,distance,trimSample,closest,textChoices,saveSamples,seconds,clock,safeStream,partStart}=load();
+const load=()=>new Function('window','document','navigator','localStorage','Option','SpeechSynthesisUtterance',scripts+'\nreturn {prefs,CLIPS,$,states,showLearn,speech,say,add,distance,trimSample,closest,textChoices,saveSamples,seconds,clock,safeStream,partStart,readCues,partAt};')(win,document,{}, {getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},class {constructor(t,v){this.value=v}},class {constructor(t){this.text=t}});
+const {prefs,CLIPS,$,states,showLearn,speech,say,add,distance,trimSample,closest,textChoices,saveSamples,seconds,clock,safeStream,partStart,readCues,partAt}=load();
 for (let [k,v] of Object.entries(CLIPS))if(!reference.has(v))reference.set(v,k);
 const wait=()=>new Promise(res=>setImmediate(res));
 async function expect(job,keys=[],words=[]){
@@ -187,6 +189,28 @@ const keydown=key=>callbacks.keydown({key,preventDefault:noop,target:{matches:()
  assert.equal($('loopPart')['aria-pressed'],'true');
  video.currentTime=6.25;video.timeupdate();assert.equal(video.currentTime,2);
  $('loopPart').click();video.currentTime=8;video.timeupdate();assert.equal(video.currentTime,8);
+ const first={id:'a',name:'Run',title:'Outside',media:'file:one',start:2,end:5,cues:'0:02 run\n0:04 fast',icon:'🚀 Action'};
+ const second={...first,id:'b',name:'Jump',start:5,end:9,cues:'0:05 jump',words:'high, up'};
+ assert.deepEqual(readCues(first).map(c=>c.at),[2,4]);
+ for(const bad of ['0:01 early','0:05 late','0:04 fast\n0:02 run','word'])assert.equal(readCues({...first,cues:bad}),null);
+ assert.equal(partAt(first,5,false,[first,second]),second);
+ assert.equal(partAt(first,5,true,[first,second]),first);
+ assert.equal(partAt(second,3,false,[first,second]),first);
+ storage['ww-options']=JSON.stringify({start:'videos'});
+ storage['ww-moments-1']=JSON.stringify([{...first,media:'lesson:cat'},{...second,media:'lesson:cat'}]);
+ load();
+ assert($('watchHome').open);
+ assert.equal($('videoTiles').children.length,5);
+ const movie=$('myPlayer');movie.play=()=>Promise.resolve();movie.duration=13;movie.paused=false;
+ $('videoTiles').children[0].click();movie.onloadedmetadata();
+ assert.equal(movie.currentTime,2);assert.equal($('readAlong').children.length,2);
+ movie.currentTime=5.1;movie.ontimeupdate();assert.equal(movie.currentTime,2);
+ $('easyLoop').click();movie.currentTime=5.1;movie.ontimeupdate();
+ assert.equal($('watchHeading').textContent,'Jump');assert.equal($('sceneTalk').children[1].textContent,'high');
+ $('scrubVideo').oninput({target:{value:'3'}});assert.equal($('watchHeading').textContent,'Run');
+ $('easyAgain').click();assert.equal(movie.currentTime,2);
+ $('toTiles').click();assert.equal($('libraryView').hidden,false);
+ console.log('PASS picture library, independent startup, repeat, contextual words, rewind and cue validation');
  console.log('PASS local sample ranking, suggested pictures, timestamps, streaming hosts, loop and release');
  console.log('PASS – touch, case, keyboard, Speak, punctuation, local voice, bundled audio, quiet, settings, practice');
 })().catch(e=>{console.error(e);process.exitCode=1});

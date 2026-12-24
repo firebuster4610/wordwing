@@ -27,7 +27,7 @@ let prefs={quiet:false,grow:true,start:'spell',level:0,echo:true,blend:true,cSou
 try{
  const old=JSON.parse(localStorage.getItem('ww-options')||'{}');
  for(const k of ['echo','blend','auto','plain','lower','quiet','grow'])if(typeof old[k]==='boolean')prefs[k]=old[k];
- if(['spell','favorites','movies','daily','photos','write','find'].includes(old.start))prefs.start=old.start;
+ if(['videos','spell','favorites','movies','daily','photos','write','find'].includes(old.start))prefs.start=old.start;
  if(Number.isInteger(old.level)&&old.level>=0&&old.level<7)prefs.level=old.level;
  if(['0.75','0.95','1.1'].includes(old.rate))prefs.rate=old.rate;
  if(typeof old.voice==='string')prefs.voice=old.voice;

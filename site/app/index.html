@@ -29,6 +29,8 @@
 <link rel="stylesheet" href="./personal.css">
 <script defer src="./personal.js"></script>
 <script defer src="./moments.js"></script>
+<link rel="stylesheet" href="./watch.css">
+<script defer src="./watch.js"></script>
 </head>
 <body>
 <div class="land" aria-hidden="true"></div>
@@ -116,8 +118,25 @@
  <div id="partStrip" aria-label="Favorite moments"></div>
 </aside>
 </div>
+<dialog id="watchHome" aria-labelledby="watchHeading">
+ <div class="dialogbar"><button id="toTiles" hidden>▦ My videos</button><h2 id="watchHeading">My videos</h2><button id="watchDone">✓ Done</button></div>
+ <section id="libraryView">
+  <div id="videoTiles"></div>
+  <div class="libraryFoot"><button id="toTalk">💬 Movie words</button><button id="manageVideos">⚙ Set up videos</button></div>
+ </section>
+ <section id="viewPart" hidden>
+  <video playsinline preload="metadata" id="myPlayer" aria-label="My video"></video>
+  <div id="externalPart" hidden><div id="sceneImage"></div><b id="timeCard"></b><a id="launchStream" target="_blank" rel="noopener noreferrer"></a></div>
+  <div id="easyControls"><input aria-label="Move through video" type="range" id="scrubVideo" min="0" step="0.1" value="0">
+   <button id="easyPlay">▶ Play</button><button id="easyBack">↶ 5s</button><button id="easyAgain">↻ Again</button><button aria-pressed="true" id="easyLoop">∞ Loop</button>
+  </div>
+  <div id="readAlong" aria-label="Words in this part"></div>
+  <div id="sceneTalk"></div>
+ </section>
+ <p role="status" id="libraryNote"></p>
+</dialog>
 <dialog id="watchMenu" aria-labelledby="watchTitle">
- <div class="dialogbar"><h2 id="watchTitle">Watch together</h2><button class="dismiss" aria-label="Close watch menu" data-icon="x"></button></div>
+ <div class="dialogbar"><h2 id="watchTitle">Set up videos</h2><button class="dismiss" aria-label="Close watch menu" data-icon="x"></button></div>
  <button id="openShelf" class="watchChoice"><span>★ Favorite moments<small>Play saved parts, songs and streaming links</small></span></button>
  <p>Movie words speak requests and comments. Use the remote or the streaming app to control the show.</p>
  <button class="watchChoice" id="theater" data-icon="tv"><span>Movie words <small>TV, another device or two iPad windows</small></span></button>
@@ -138,7 +157,7 @@
  <p id="partStatus" role="status"></p>
  <button id="addStream" class="subtle">+ Streaming moment</button>
  <button id="addLocal" class="subtle">+ Device video</button>
- <p class="caption">For device videos, use Set start and Set end while watching. Save as many parts as you like. Select the original file again after closing this page.</p>
+ <p class="caption">For device videos, use Set start and Set end while watching. Save as many parts as you like. Choose Keep video when saving to replay without picking the file again.</p>
  <p class="caption">Streaming links open another app or site. Check each link and the active child profile first. Times are reminders unless the service supports a timed link. Wordwing cannot loop an external stream.</p>
  <input hidden type="file" id="reconnect" accept="video/*">
 </dialog>
@@ -156,6 +175,9 @@
   </div>
   <div class="talkLine"><label>Start<input id="fromTime" placeholder="0:00" required></label><label>End (optional)<input id="toTime" placeholder="1:20"></label></div>
   <small>Use minutes:seconds or hours:minutes:seconds. Times and links stay in this browser.</small>
+  <label>Words for this part (optional)<input id="partWords" maxlength="65" placeholder="Bear, dance, happy"></label>
+  <div id="cueFields"><label>Timed words (optional)<textarea id="cueText" rows="3" maxlength="1500" placeholder="0:05 bear&#10;0:07 jumps"></textarea></label><small>One word or short phrase per line. Use the time from the beginning of the video. Tap a word to hear it.</small></div>
+  <div id="keepFields"><label><input type="checkbox" id="keepVideo"> Keep video on this device</label><small>Stores a private copy in this browser for all parts of this video. Uncheck and save to remove the copy. Keep your original in case browser storage is cleared.</small></div>
   <p id="partError" role="alert"></p><button class="primary" type="submit">Save moment</button>
   <button type="button" id="deletePart" class="danger">Remove moment</button>
  </form>
@@ -165,7 +187,7 @@
  <div class="modes" id="optionTabs"><button id="boardTab" aria-pressed="true">Board</button><button id="photoTab" aria-pressed="false">Photos</button><button id="historyTab" aria-pressed="false">Progress</button></div>
  <div id="boardPanel">
 <p class="caption" role="status" id="offline">Checking offline availability…</p><a href="../" target="_blank" rel="noopener">Installation guide and community</a>
- <label class="row" for="start">Open on<select id="start"><option value="spell">Spell</option><option value="favorites">Favorites</option><option value="daily">Everyday</option><option value="movies">Movie words</option><option value="photos">My photos</option><option value="find">Sounds</option><option value="write">Words</option></select></label>
+ <label class="row" for="start">Open on<select id="start"><option value="videos">My videos</option><option value="spell">Spell</option><option value="favorites">Favorites</option><option value="daily">Everyday</option><option value="movies">Movie words</option><option value="photos">My photos</option><option value="find">Sounds</option><option value="write">Words</option></select></label>
  <label class="row" for="quiet">Quiet exploration<input id="quiet" type="checkbox" role="switch"></label>
  <p class="caption">Mutes automatic typing and picture speech. Practice sound tiles, Hear sound, Speak and Listen still play.</p>
  <label class="row" for="echo">Speak keys as I type<input id="echo" type="checkbox" role="switch" checked></label>

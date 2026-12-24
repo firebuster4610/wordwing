@@ -279,6 +279,7 @@ function resetPhoto(){
 }
 async function loadCards(){
  cards=await dbOp('getAll');photoReady=true;listCards();
+ if($('watchHome').open&&!$('libraryView').hidden)$('toTiles').click();
  if(talking==='photos')states.quick.text='';
  if(board==='quick')showTalk(talking);
  if(typeof refreshTargets==='function')refreshTargets();
@@ -396,7 +397,7 @@ function startFilm(word,file,part=null){
  }else{
   player.controls=true;filmUrl=URL.createObjectURL(file);player.src=filmUrl;
   $('videoName').textContent=file.name;movieTalk();
-  $('watchHint').textContent='Choose any board while the video stays open. This file stays here until you close it or reload.';
+  $('watchHint').textContent='Choose any board while the video stays open. Save a part and choose Keep video to use it after reopening.';
  }
  if(part)applyPart(part);
  playFilm();
