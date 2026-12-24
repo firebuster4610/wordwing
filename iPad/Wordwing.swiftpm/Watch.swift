@@ -147,7 +147,7 @@ struct Watch:View {
                 guard !Task.isCancelled,length.isFinite,length>beginning else{error="Choose a video with a fixed length.";return}
                 player.replaceCurrentItem(with:AVPlayerItem(asset:asset))
                 duration=length;seek(beginning,user:false,play:true)
-            }catch{error="Unable to load this video."}
+            }catch{self.error="Unable to load this video."}
         }
         .onReceive(tick){_ in refresh()}
         .onChange(of:phase){_,state in if state != .active{player.pause();speaker.stopSpeaking(at:.immediate)}}
