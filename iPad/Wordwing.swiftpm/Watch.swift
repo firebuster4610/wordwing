@@ -29,7 +29,7 @@ struct Watch:View {
     @State private var loop=false, dragging=false, running=false
     @State private var error=""
     @State private var pending:Double?
-    @State private var resumeAfterDrag=false
+    @State private var resumeAfterDrag=false, dragFrom=0.0
     @State private var seeking=false
     @State private var serial=0
     @State private var expanded=false
@@ -42,6 +42,7 @@ struct Watch:View {
     var finish:Double {min(clip?.end ?? duration,duration)}
     var words:[String] {
         var list=scene?.suggestions ?? ["I like this","Funny","Too loud","Help"]
+        for base in ["More","Different","All done","No"] where !list.contains(base){list.append(base)}
         for tag in movie.subject.split(separator:",").prefix(3){
             let word=tag.trimmingCharacters(in:.whitespaces)
             if !word.isEmpty && !list.contains(word){list.append(word)}
@@ -79,7 +80,7 @@ struct Watch:View {
             _=library.data.learning.rewind(movie.id,from:from,to:anchor)
             library.save()
         }
-        if loop && duration>0 && t>=finish-0.06 {seek(beginning,user:false,play:true)}
+        if loop && duration>0 && (running || t>=duration-0.01) && t>=finish-0.06 {seek(beginning,user:false,play:true)}
     }
     func speak(_ word:String){
         player.pause()
@@ -111,8 +112,8 @@ struct Watch:View {
             HStack{
                 Text(clock(time)).monospacedDigit()
                 Slider(value:$time,in:0...max(duration,0.01),onEditingChanged:{down in
-                    if down{dragging=true;resumeAfterDrag=player.rate>0;anchor=player.currentTime().seconds;player.pause()}
-                    else{dragging=false;seek(time,user:true,play:resumeAfterDrag,from:anchor)}
+                    if down{dragging=true;resumeAfterDrag=player.rate>0;dragFrom=player.currentTime().seconds;pending=nil;player.pause()}
+                    else{dragging=false;seek(time,user:true,play:resumeAfterDrag,from:dragFrom)}
                 }).accessibilityLabel("Video position")
                 Text(clock(duration)).monospacedDigit()
             }.disabled(duration<=0)
