@@ -13,12 +13,12 @@ struct Scene: Identifiable, Codable {
     var favorite: Bool { returns >= 3 && !blocked }
     var suggestions: [String] {
         let list = tags.split(separator:",").map { $0.trimmingCharacters(in:.whitespaces) }.filter { !$0.isEmpty }
-        let core = ["I like this", "Funny", "Too loud", "Help"]
+        let core = ["I like this", "Funny", "Too loud", "Help", "More", "Different", "All done", "No"]
         let common = choices.keys.filter { choices[$0, default:0] >= 2 && !core.contains($0) }.sorted { a,b in
             choices[a] == choices[b] ? a < b : choices[a,default:0] > choices[b,default:0]
         }
         var extras = [String]()
-        for word in list + common + ["My favorite","Watch with me","One more time"] where !extras.contains(word) && !core.contains(word) {
+        for word in common + list + ["My favorite","Watch with me","One more time"] where !extras.contains(word) && !core.contains(word) {
             extras.append(word)
         }
         return core + Array(extras.prefix(min(3, max(list.count,1+(returns-3)/3))))

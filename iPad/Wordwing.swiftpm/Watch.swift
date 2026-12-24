@@ -46,8 +46,8 @@ struct Watch:View {
     var beginning:Double {clip?.start ?? 0}
     var finish:Double {min(clip?.end ?? duration,duration)}
     var words:[String] {
-        var list=scene?.suggestions ?? ["I like this","Funny","Too loud","Help"]
-        for base in ["More","Different","All done","No"] where !list.contains(base){list.append(base)}
+        var list=["I like this","Funny","Too loud","Help","More","Different","All done","No"]
+        if let s=scene,s.favorite{for w in s.suggestions where !list.contains(w){list.append(w)}}
         for tag in movie.subject.split(separator:",").prefix(3){
             let word=tag.trimmingCharacters(in:.whitespaces)
             if !word.isEmpty && !list.contains(word){list.append(word)}
@@ -56,6 +56,7 @@ struct Watch:View {
         return list
     }
     func seek(_ to:Double,user:Bool,play:Bool,from:Double?=nil){
+        if user{speaker.stopSpeaking(at:.immediate)}
         let destination=max(0,min(duration,to))
         let origin=from ?? time
         pending=nil
@@ -86,6 +87,10 @@ struct Watch:View {
             library.save()
         }
         if loop && duration>0 && (running || t>=duration-0.01) && t>=finish-0.06 {seek(beginning,user:false,play:true)}
+    }
+    func symbol(_ w:String)->String{
+        let signs=["I like this":"❤️","Funny":"😂","Too loud":"🔉","Help":"🙋","More":"➕","Different":"🔀","All done":"✋","No":"🚫","Cat":"🐱","Sun":"☀️","Song":"🎵","Dance":"💃","Fast":"🐇","Slow":"🐢","Loud":"📢","Quiet":"🤫","Scared":"😨","My favorite":"⭐","One more time":"🔁","Watch with me":"👀","Juice":"🧃","Milk":"🥛","Fries":"🍟","School":"🏫","Teacher":"🧑‍🏫"]
+        return signs[w] ?? signs[w.capitalized] ?? "💬"
     }
     func speak(_ word:String){
         player.pause()
@@ -128,10 +133,10 @@ struct Watch:View {
             }.buttonStyle(.borderedProminent).controlSize(.large).disabled(duration<=0)
             ScrollView{
                 LazyVGrid(columns:[GridItem(.adaptive(minimum:145))],spacing:10){
-                    ForEach(words,id:\.self){word in Button{ speak(word) }label:{ Text(word).frame(maxWidth:.infinity,minHeight:48) }.buttonStyle(.bordered)}
+                    ForEach(words,id:\.self){word in Button{ speak(word) }label:{ Text(symbol(word)+" "+word).frame(maxWidth:.infinity,minHeight:48) }.buttonStyle(.bordered).accessibilityLabel(word)}
                     Button(expanded ? "Fewer words":"More words"){expanded.toggle()}.buttonStyle(.bordered)
                 }
-            }.frame(height:expanded ? 186:135)
+            }.frame(height:expanded ? 209:156)
         }.padding().font(.title3.bold())
         .task {
             loop=clip != nil
